@@ -1,6 +1,8 @@
-# moanyang-landing
+# moanyang-landing 👋
 
-모아냥(MoaNyang) 랜딩페이지입니다. Vite + React + TypeScript로 만든 정적 사이트이고, Motion으로 애니메이션을 넣었습니다.
+모아냥(MoaNyang) 랜딩페이지입니다. 
+
+Vite + React + TypeScript로 만든 정적 사이트이고, Motion으로 애니메이션을 넣었습니다.
 
 ## 실행
 
