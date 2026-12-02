@@ -8,7 +8,29 @@ html {
   -webkit-text-size-adjust: 100%;
   text-size-adjust: 100%;
   /* 페이지 안 링크의 부드러운 스크롤은 lib/smoothScroll.ts가 맡습니다 (여기서 smooth를 켜면 움직임이 겹칩니다) */
-  scroll-padding-top: 88px;
+  /* 메뉴로 이동하면 섹션 제목이 고정 헤더(76px) 아래 48px 지점에 옵니다 */
+  scroll-padding-top: 124px;
+}
+
+/*
+ * 섹션은 위쪽에 큰 여백(120px, 모바일 80px)이 있어서, 섹션 테두리에 맞추면 제목이 너무 아래에 옵니다.
+ * 그 여백만큼 덜 내려가게 해서 제목 기준으로 맞춥니다. 섹션 여백을 바꾸면 여기도 같이 바꿉니다.
+ */
+main > section[id] {
+  scroll-margin-top: -120px;
+}
+
+@media (max-width: 768px) {
+  /* 헤더가 64px로 줄어듭니다 → 제목은 헤더 아래 32px */
+  html {
+    scroll-padding-top: 96px;
+  }
+}
+
+@media (max-width: 640px) {
+  main > section[id] {
+    scroll-margin-top: -80px;
+  }
 }
 
 body {

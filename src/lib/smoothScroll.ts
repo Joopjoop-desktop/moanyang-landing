@@ -33,11 +33,15 @@ function scrollToY(targetY: number) {
   frame = requestAnimationFrame(step);
 }
 
-/** 고정 헤더에 가리지 않도록 html의 scroll-padding-top만큼 덜 내려갑니다 */
+/**
+ * 브라우저가 주소의 #으로 바로 이동할 때와 같은 위치를 계산합니다.
+ * html의 scroll-padding-top(고정 헤더 + 여백)과 대상의 scroll-margin-top(섹션 위 여백 상쇄)을 함께 반영합니다.
+ */
 function targetYOf(el: Element) {
   const padding = parseFloat(getComputedStyle(document.documentElement).scrollPaddingTop) || 0;
+  const margin = parseFloat(getComputedStyle(el).scrollMarginTop) || 0;
   const maxY = document.documentElement.scrollHeight - window.innerHeight;
-  return Math.min(maxY, Math.max(0, el.getBoundingClientRect().top + window.scrollY - padding));
+  return Math.min(maxY, Math.max(0, el.getBoundingClientRect().top + window.scrollY - padding - margin));
 }
 
 export function installSmoothScroll() {
