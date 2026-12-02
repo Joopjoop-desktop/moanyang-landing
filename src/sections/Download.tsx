@@ -3,7 +3,7 @@ import { SectionHead } from '../components/SectionHead';
 import styles from './Download.module.css';
 
 /*
- * 다운로드 섹션 — 버튼은 데스크톱 저장소의 최신 Release 설치 파일로 바로 연결됩니다.
+ * 다운로드 섹션 — 버튼은 설치 파일 공개 저장소(moanyang-releases)의 최신 Release로 바로 연결됩니다. (앱 코드 저장소는 비공개)
  * releases/latest/download/파일이름 주소라서, 새 버전을 Publish해도 파일 이름만 같으면 여기는 고치지 않아도 됩니다.
  */
 
@@ -27,7 +27,7 @@ function AppleIcon({ size = 20 }: { size?: number }) {
 
 type Step = { title: string; note?: string };
 
-const RELEASE_URL = 'https://github.com/Joopjoop-desktop/moanyang-desktop/releases/latest/download';
+const RELEASE_URL = 'https://github.com/Joopjoop-desktop/moanyang-releases/releases/latest/download';
 
 /*
  * 설치 파일·지원 환경은 랜딩 이슈 #1, 데스크톱 배포 이슈(moanyang-desktop#42) 기준입니다.
