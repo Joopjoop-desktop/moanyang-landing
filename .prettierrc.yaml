@@ -1,0 +1,8 @@
+# 따옴표·세미콜론·줄 길이는 지금 코드 모양 그대로, Tailwind 클래스 순서 정렬은 desktop 저장소와 같게
+singleQuote: true
+printWidth: 120
+plugins:
+  - prettier-plugin-tailwindcss
+tailwindStylesheet: ./src/assets/tailwind.css
+tailwindFunctions:
+  - clsx

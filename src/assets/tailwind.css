@@ -1,0 +1,97 @@
+/*
+ * Tailwind 진입점 (desktop 저장소의 assets/tailwind.css와 같은 방식)
+ * - preflight는 끈다. 초기화는 tokens.css의 @layer base에 있다.
+ * - 전역 규칙은 @layer base에 둔다. layer 밖 CSS는 Tailwind를 이긴다.
+ * - 값은 tokens.css 변수가 정하고, @theme는 이름만 잇는다.
+ *   예: --color-text-primary → text-text-primary, bg-bg-page, border-border-default
+ */
+@layer properties, theme, base, components, utilities;
+
+@import 'tailwindcss/theme.css' layer(theme);
+/* 클래스는 src 안에서만 찾는다 */
+@import 'tailwindcss/utilities.css' layer(utilities) source('../');
+
+@theme inline reference {
+  /* Tailwind 기본 색은 끈다. 색은 토큰으로만 쓴다. */
+  --color-*: initial;
+
+  --color-accent-default: var(--color-accent-default);
+  --color-accent-mark: var(--color-accent-mark);
+  --color-accent-strong: var(--color-accent-strong);
+  --color-bg-chip: var(--color-bg-chip);
+  --color-bg-disabled: var(--color-bg-disabled);
+  --color-bg-inverse: var(--color-bg-inverse);
+  --color-bg-page: var(--color-bg-page);
+  --color-bg-subtle: var(--color-bg-subtle);
+  --color-bg-surface: var(--color-bg-surface);
+  --color-border-default: var(--color-border-default);
+  --color-border-strong: var(--color-border-strong);
+  --color-gray-g00: var(--color-gray-g00);
+  --color-gray-g100: var(--color-gray-g100);
+  --color-gray-g20: var(--color-gray-g20);
+  --color-gray-g30: var(--color-gray-g30);
+  --color-gray-g40: var(--color-gray-g40);
+  --color-gray-g50: var(--color-gray-g50);
+  --color-gray-g60: var(--color-gray-g60);
+  --color-gray-g70: var(--color-gray-g70);
+  --color-gray-g80: var(--color-gray-g80);
+  --color-gray-g90: var(--color-gray-g90);
+  --color-main-black: var(--color-main-black);
+  --color-main-blue: var(--color-main-blue);
+  --color-main-red: var(--color-main-red);
+  --color-text-body: var(--color-text-body);
+  --color-text-faint: var(--color-text-faint);
+  --color-text-inverse: var(--color-text-inverse);
+  --color-text-primary: var(--color-text-primary);
+  --color-text-secondary: var(--color-text-secondary);
+  --color-text-tertiary: var(--color-text-tertiary);
+  --color-demo-caption-index: var(--demo-caption-index);
+  --color-demo-kakao-bg: var(--demo-kakao-bg);
+  --color-demo-kakao-titlebar: var(--demo-kakao-titlebar);
+  --color-demo-key-text: var(--demo-key-text);
+  --color-demo-mail-titlebar: var(--demo-mail-titlebar);
+  --color-demo-menu-active: var(--demo-menu-active);
+  --color-demo-selection: var(--demo-selection);
+  --color-demo-stage-bg: var(--demo-stage-bg);
+  --color-demo-tag-blue-bg: var(--demo-tag-blue-bg);
+  --color-demo-tag-red-bg: var(--demo-tag-red-bg);
+
+  /* rounded-sm / rounded-md / rounded-lg / rounded-xl */
+  --radius-sm: var(--radius-sm);
+  --radius-md: var(--radius-md);
+  --radius-lg: var(--radius-lg);
+  --radius-xl: var(--radius-xl);
+
+  --font-sans: var(--font-sans);
+  --ease-out: var(--ease-out);
+
+  /* 화면 너비는 아래 @custom-variant로 정한다 (기본 sm·md 등은 끈다) */
+  --breakpoint-*: initial;
+}
+
+/*
+ * 콘텐츠 폭 (데스크톱 1440 기준: 좌우 152px 여백, 콘텐츠 1136px).
+ * Tailwind에도 container가 있어서 우리 정의로 바꿔 쓴다. 그대로 두면 화면 너비마다 최대 폭이 바뀐다.
+ */
+@utility container {
+  width: 100%;
+  max-width: calc(var(--layout-max) + var(--layout-gutter) * 2);
+  margin-inline: auto;
+  padding-inline: var(--layout-gutter);
+}
+
+/*
+ * hover:는 v4 기본값이 @media (hover: hover) 안에서만 켜진다. 마우스 말고 터치나 펜으로 쓸 때도
+ * 일반 :hover처럼 동작하도록 그냥 :hover로 둔다. (group-hover:도 이것을 따른다)
+ */
+@custom-variant hover (&:hover);
+
+/*
+ * 화면 너비 — 지금 디자인은 큰 화면 기준이고 작아질 때 바꾼다.
+ * Tailwind 기본 max-sm:은 '640 미만'이라 기존 CSS의 '640 이하'와 1px 어긋나서, 같은 조건으로 직접 정한다.
+ */
+@custom-variant max-sm (@media (max-width: 640px));
+@custom-variant max-md (@media (max-width: 768px));
+@custom-variant max-lg (@media (max-width: 900px));
+@custom-variant max-xl (@media (max-width: 1100px));
+@custom-variant touch (@media (hover: none) and (pointer: coarse));
