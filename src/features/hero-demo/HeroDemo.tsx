@@ -23,7 +23,17 @@ import windowDotsKakao from '../../assets/figma/window-dots-kakao.svg';
 import mailIcon from '../../assets/figma/icon-mail.svg';
 import avatar from '../../assets/figma/avatar.svg';
 import cursorImg from '../../assets/figma/cursor.svg';
-import styles from './HeroDemo.module.css';
+import clsx from 'clsx';
+
+/** 메일·카톡 창 공통 (무대 내부 좌표는 Figma 'Hero Demo' 1136 × 607.6 그대로) */
+const WINDOW =
+  'absolute left-[15.85px] h-[217.95px] w-[369.86px] overflow-hidden rounded-[9.25px] shadow-[0_10.57px_23.78px_rgba(0,0,0,0.14)]';
+const WINDOW_BAR = 'flex h-[33.02px] items-center gap-[7.93px] px-[11.89px] text-[10.57px] leading-[normal]';
+/** 메일 본문에서 끌어서 고른 영역 */
+const SELECTION = 'absolute left-[-1.98px] h-[19.81px] rounded-[2.64px] bg-demo-selection';
+const MENU_ITEM = 'rounded-[3.96px] px-[9.25px] py-[5.28px]';
+/** 단계 막대 (보이는 막대는 4px, 손가락용 누르는 영역은 dot 버튼이 넓게 잡습니다) */
+const BAR = 'absolute inset-x-[3px] top-2.5 h-[3.96px] rounded-[2px] max-sm:top-[18px]';
 
 /** 커서 그림에서 화살표 끝이 있는 위치 */
 const CURSOR_TIP = { x: 4.68, y: 2.81 };
@@ -38,29 +48,26 @@ function MailWindow({
   lineWidths: Measures;
 }) {
   return (
-    <div className={styles.mail}>
-      <div className={styles.mailBar}>
+    <div className={clsx(WINDOW, 'top-[72.65px] border-[0.66px] border-border-default bg-gray-g00')}>
+      <div className={clsx(WINDOW_BAR, 'bg-demo-mail-titlebar text-text-secondary')}>
         <img src={windowDotsMail} width={34.34} height={7.93} alt="" />
         <img src={mailIcon} width={11.89} height={11.89} alt="" />
         <span>받은편지함</span>
       </div>
-      <div className={styles.mailContent}>
-        <div className={styles.mailMeta}>
+      <div className="flex flex-col gap-[6.6px] px-[17.17px] pt-[14.53px]">
+        <div className="flex h-[15px] items-center justify-between text-[10.57px] text-text-body">
           <span>{mail.sender}</span>
-          <span className={styles.mailTime}>{mail.time}</span>
+          <span className="text-[9.25px] text-text-tertiary">{mail.time}</span>
         </div>
-        <p className={styles.mailSubject}>{mail.subject}</p>
-        <div className={styles.mailBody}>
-          <span className={styles.selection} style={{ top: 1.32, width: selection[0] * (lineWidths.line1 + 4) }} />
-          <span
-            className={styles.selection}
-            style={{ top: 1.32 + 23.78, width: selection[1] * (lineWidths.line2 + 4) }}
-          />
+        <p className="h-5 text-[13.87px] leading-5 font-bold text-text-primary">{mail.subject}</p>
+        <div className="relative h-[71.33px]">
+          <span className={SELECTION} style={{ top: 1.32, width: selection[0] * (lineWidths.line1 + 4) }} />
+          <span className={SELECTION} style={{ top: 1.32 + 23.78, width: selection[1] * (lineWidths.line2 + 4) }} />
           {mail.lines.map((line, i) => (
             <span
               key={line}
               ref={i < 2 ? lineRefs[i] : undefined}
-              className={styles.mailLine}
+              className="absolute left-0 text-[12.55px] leading-[22.46px] whitespace-nowrap text-text-body"
               style={{ top: i * 23.78 }}
             >
               {line}
@@ -75,25 +82,32 @@ function MailWindow({
 function KakaoWindow({ progress, bubbleActive }: { progress: number; bubbleActive: boolean }) {
   return (
     <div
-      className={styles.kakao}
+      className={clsx(WINDOW, 'top-[336.84px] bg-demo-kakao-bg')}
       style={{
         opacity: progress,
         transform: `translateY(${(1 - progress) * 18}px)`,
         visibility: progress === 0 ? 'hidden' : 'visible',
       }}
     >
-      <div className={styles.kakaoBar}>
+      <div className={clsx(WINDOW_BAR, 'bg-demo-kakao-titlebar text-text-body')}>
         <img src={windowDotsKakao} width={34.34} height={7.93} alt="" />
         <span>{chat.sender}</span>
-        <span className={styles.kakaoApp}>카카오톡</span>
+        <span className="text-[8.59px] text-text-secondary">카카오톡</span>
       </div>
-      <div className={styles.chat}>
+      <div className="flex items-start gap-[7.93px] px-[14.53px] pt-[15.85px]">
         <img src={avatar} width={30.38} height={30.38} alt="" />
-        <div className={styles.chatCol}>
-          <span className={styles.chatName}>{chat.sender}</span>
-          <div className={styles.chatRow}>
-            <p className={`${styles.bubble} ${bubbleActive ? styles.bubbleActive : ''}`}>{chat.text}</p>
-            <span className={styles.chatTime}>{chat.clock}</span>
+        <div className="flex flex-col gap-[3.96px]">
+          <span className="text-[9.91px] leading-[normal] text-text-body">{chat.sender}</span>
+          <div className="flex items-end gap-[5.28px]">
+            <p
+              className={clsx(
+                'w-[239.09px] rounded-[2.64px_10.57px_10.57px_10.57px] bg-gray-g00 px-[10.57px] py-[7.93px] text-[11.89px] leading-[17.83px] text-text-primary outline-[1.32px] transition-[outline-color] duration-150 ease-[ease] outline-solid motion-reduce:transition-none',
+                bubbleActive ? 'outline-main-blue' : 'outline-transparent',
+              )}
+            >
+              {chat.text}
+            </p>
+            <span className="text-[8.59px] whitespace-nowrap text-text-secondary">{chat.clock}</span>
           </div>
         </div>
       </div>
@@ -108,7 +122,10 @@ function CaptionText({ scene }: { scene: Scene }) {
   return (
     <>
       {scene.caption.slice(0, i)}
-      <strong className={styles.captionEm}>{scene.em}</strong>
+      {/* 히어로 제목과 같은 형광펜 띠 */}
+      <strong className="bg-[linear-gradient(transparent_50%,var(--color-accent-mark)_50%,var(--color-accent-mark)_95%,transparent_95%)] box-decoration-clone font-bold">
+        {scene.em}
+      </strong>
       {scene.caption.slice(i + scene.em.length)}
     </>
   );
@@ -117,10 +134,12 @@ function CaptionText({ scene }: { scene: Scene }) {
 function ContextMenu({ state }: { state: HeroFrame['menu'] }) {
   if (state === 'hidden') return null;
   return (
-    <div className={styles.menu}>
-      <span className={state === 'hover' ? styles.menuActive : undefined}>복사</span>
-      <span>답장</span>
-      <span>전달</span>
+    <div className="absolute top-[435.25px] left-[197.48px] flex w-[99.07px] animate-[pop_0.14s_var(--ease-out)] flex-col rounded-[6.6px] border-[0.66px] border-border-default bg-gray-g00 p-[3.96px] text-[11.23px] shadow-[0_6.6px_15.85px_rgba(0,0,0,0.16)] motion-reduce:animate-none">
+      <span className={clsx(MENU_ITEM, state === 'hover' ? 'bg-demo-menu-active text-main-blue' : 'text-text-body')}>
+        복사
+      </span>
+      <span className={clsx(MENU_ITEM, 'text-text-body')}>답장</span>
+      <span className={clsx(MENU_ITEM, 'text-text-body')}>전달</span>
     </div>
   );
 }
@@ -179,9 +198,12 @@ export function HeroDemo() {
   );
 
   return (
-    <div ref={rootRef} className={styles.demo}>
+    <div
+      ref={rootRef}
+      className="overflow-hidden rounded-[16px] border border-border-default bg-bg-surface max-sm:rounded-[12px]"
+    >
       {/* 화면 낭독기에는 단계 설명 목록을 대신 읽어 줍니다 */}
-      <div className="visually-hidden">
+      <div className="sr-only">
         <p>모아냥 사용 흐름을 보여주는 자동 재생 데모입니다.</p>
         <ol>
           {SCENES.map((s) => (
@@ -194,11 +216,19 @@ export function HeroDemo() {
         baseWidth={STAGE.w}
         baseHeight={STAGE.h}
         crop={cam ? { x: cam.x, y: cam.y, w: cam.w, h: cam.w } : undefined}
-        className={styles.stageWrap}
+        className="bg-demo-stage-bg"
       >
-        <div className={styles.stage} aria-hidden="true">
-          <div className={styles.appSlot} style={{ left: APP_ON_STAGE.x, top: APP_ON_STAGE.y }}>
-            <Scaled baseWidth={APP_WIDTH} baseHeight={APP_HEIGHT} scale={APP_ON_STAGE.scale} style={{ overflow: 'visible' }}>
+        <div
+          className="pointer-events-none relative h-[607.63px] w-[1136px] overflow-hidden bg-demo-stage-bg text-text-body select-none"
+          aria-hidden="true"
+        >
+          <div className="absolute" style={{ left: APP_ON_STAGE.x, top: APP_ON_STAGE.y }}>
+            <Scaled
+              baseWidth={APP_WIDTH}
+              baseHeight={APP_HEIGHT}
+              scale={APP_ON_STAGE.scale}
+              style={{ overflow: 'visible' }}
+            >
               <MoaNyangApp
                 count={f.count}
                 inputText={f.inputText}
@@ -216,15 +246,15 @@ export function HeroDemo() {
           <ContextMenu state={f.menu} />
 
           {f.pasteHint && (
-            <div className={styles.pasteHint}>
-              <span className={styles.key}>Ctrl + V</span>
+            <div className="absolute top-[71.33px] left-[857.28px] flex animate-[pop_0.18s_var(--ease-out)] items-center gap-[6.6px] rounded-[6.6px] bg-main-black px-[9.25px] py-[6.6px] text-[9.91px] whitespace-nowrap text-gray-g00 motion-reduce:animate-none">
+              <span className="text-[9.25px] font-medium text-demo-key-text">Ctrl + V</span>
               <span>붙여넣기</span>
             </div>
           )}
 
           {f.ghost && (
             <div
-              className={styles.ghost}
+              className="absolute w-[216.64px] origin-top-left rounded-[6.6px] border-[1.32px] border-main-blue bg-gray-g00 px-[9.25px] py-[7.93px] text-[10.57px] leading-[15.85px] text-text-body shadow-[0_9.25px_19.81px_rgba(0,0,0,0.22)]"
               style={{
                 left: f.ghost.x,
                 top: f.ghost.y,
@@ -237,7 +267,7 @@ export function HeroDemo() {
           )}
 
           <img
-            className={styles.cursor}
+            className="absolute z-5 origin-[4.68px_2.81px] transition-transform duration-[80ms] ease-[ease] motion-reduce:transition-none"
             src={cursorImg}
             width={22.46}
             height={22.46}
@@ -249,20 +279,25 @@ export function HeroDemo() {
             }}
           />
 
-          <div className={styles.veil} style={{ opacity: f.veil }} />
+          <div className="pointer-events-none absolute inset-0 z-6 bg-demo-stage-bg" style={{ opacity: f.veil }} />
         </div>
       </Scaled>
 
-      <div className={styles.caption}>
-        <span className={styles.captionIndex}>
+      <div className="flex min-h-[52px] items-center gap-[13px] border-t border-border-default bg-bg-surface py-2.5 pr-3.5 pl-[21px] max-sm:flex-wrap max-sm:gap-x-2.5 max-sm:gap-y-1.5 max-sm:pr-2.5 max-sm:pl-3.5">
+        <span className="shrink-0 text-[11.2px] font-medium text-demo-caption-index tabular-nums">
           {scene.chapter + 1} / {CHAPTER_COUNT}
         </span>
         {/* 바뀔 때 이전 자막은 위로, 새 자막은 아래에서 올라옵니다 (같은 칸에 겹쳐서 높이가 흔들리지 않게) */}
-        <div className={styles.captionStack} aria-hidden="true">
+        {/* 모바일: 자막이 한 줄·두 줄을 오가도 아래 내용이 흔들리지 않게 두 줄 높이를 확보합니다 */}
+        <div
+          className="grid min-w-0 flex-1 max-sm:order-3 max-sm:min-h-[calc(17px*1.45*2+4px)] max-sm:basis-full max-sm:pb-1"
+          aria-hidden="true"
+        >
           <AnimatePresence initial={false}>
             <motion.p
               key={f.scene}
-              className={styles.captionText}
+              // 두 줄이 될 때 마지막 줄에 한 단어만 남지 않도록 줄 길이를 고르게 나눕니다
+              className="text-[16px] leading-[1.45] font-semibold tracking-[-0.2px] text-balance text-text-primary [grid-area:1/1] max-sm:text-[17px]"
               initial={{ opacity: 0, y: 6 }}
               animate={{ opacity: 1, y: 0 }}
               exit={{ opacity: 0, y: -6 }}
@@ -272,33 +307,51 @@ export function HeroDemo() {
             </motion.p>
           </AnimatePresence>
         </div>
-        <div className={styles.controls}>
-          <div className={styles.dots} role="group" aria-label="데모 단계 이동">
+        <div className="flex shrink-0 items-center gap-2.5 max-sm:ml-auto">
+          <div className="flex items-center gap-0.5" role="group" aria-label="데모 단계 이동">
             {Array.from({ length: CHAPTER_COUNT }, (_, c) => (
               <button
                 key={c}
                 type="button"
-                className={`${styles.dot} ${c === f.chapter ? styles.dotOn : ''}`}
+                // 보이는 막대는 4px이지만 누르는 영역은 24px(모바일 40px) 높이로 넉넉하게 둡니다
+                className={clsx(
+                  'group relative h-6 border-0 bg-transparent p-0 max-sm:h-10',
+                  c === f.chapter ? 'w-[32.4px]' : 'w-[24.5px]',
+                )}
                 aria-label={`${c + 1}단계 보기`}
                 aria-current={c === f.chapter ? 'step' : undefined}
                 onClick={() => clock.goToChapter(c)}
               >
                 {/* 지금 단계는 다음 단계까지 남은 시간만큼 차오릅니다 */}
+                {/* 회색 막대 (지금 단계는 조금 더 진하게) */}
+                <span
+                  className={clsx(
+                    BAR,
+                    'transition-[background-color] duration-200 ease-[ease] group-hover:bg-gray-g50 motion-reduce:transition-none',
+                    c === f.chapter ? 'bg-gray-g50' : 'bg-border-default',
+                  )}
+                />
                 {c === f.chapter && (
-                  <span className={styles.dotFill} style={{ transform: `scaleX(${chapterProgressAt(clock.t)})` }} />
+                  <span
+                    className={clsx(BAR, 'origin-left bg-main-black')}
+                    style={{ transform: `scaleX(${chapterProgressAt(clock.t)})` }}
+                  />
                 )}
               </button>
             ))}
           </div>
           <button
             type="button"
-            className={styles.playBtn}
+            className="inline-flex size-8 items-center justify-center rounded-full border border-border-default bg-bg-surface p-0 text-text-primary hover:bg-gray-g20 max-sm:size-10"
             onClick={clock.userPaused ? clock.play : clock.pause}
             aria-label={clock.userPaused ? '데모 재생' : '데모 일시정지'}
           >
             {clock.userPaused ? (
               <svg width="14" height="14" viewBox="0 0 14 14" aria-hidden="true">
-                <path d="M3.5 2.2v9.6a.6.6 0 0 0 .9.5l7.6-4.8a.6.6 0 0 0 0-1L4.4 1.7a.6.6 0 0 0-.9.5Z" fill="currentColor" />
+                <path
+                  d="M3.5 2.2v9.6a.6.6 0 0 0 .9.5l7.6-4.8a.6.6 0 0 0 0-1L4.4 1.7a.6.6 0 0 0-.9.5Z"
+                  fill="currentColor"
+                />
               </svg>
             ) : (
               <svg width="14" height="14" viewBox="0 0 14 14" aria-hidden="true">

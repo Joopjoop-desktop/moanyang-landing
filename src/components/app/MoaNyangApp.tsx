@@ -6,7 +6,13 @@ import iconX from '../../assets/figma/icon-x.svg';
 import logoLettering from '../../assets/figma/logo-lettering-white.png';
 import chevronLeft from '../../assets/figma/chevron-left.svg';
 import chevronRight from '../../assets/figma/chevron-right.svg';
-import styles from './MoaNyangApp.module.css';
+import clsx from 'clsx';
+
+/** 달 이동·오늘 버튼 */
+const NAV_BTN =
+  'inline-flex h-7 items-center justify-center rounded-[4px] bg-gray-g20 drop-shadow-[0_2px_2px_rgba(42,42,42,0.15)]';
+/** 입력창 안 글자 (안내 문구·붙여넣은 글) */
+const INPUT_LINE_TEXT = 'min-h-[22px] text-center text-[16px] leading-[22px]';
 
 export const APP_WIDTH = 1336;
 export const APP_HEIGHT = 824;
@@ -41,48 +47,69 @@ export const MoaNyangApp = forwardRef<HTMLDivElement, MoaNyangAppProps>(function
   ref,
 ) {
   return (
-    <div ref={ref} className={styles.app} aria-hidden="true">
-      <div className={styles.titlebar}>
-        <img className={styles.logo} src={logoLettering} width={108} height={28} alt="" />
-        <img className={styles.close} src={iconX} width={20} height={20} alt="" />
+    // Figma Main2_2 — 모든 좌표는 1336 × 824 기준
+    <div
+      ref={ref}
+      className="relative h-[824px] w-[1336px] overflow-hidden rounded-[16px] bg-gray-g20 text-gray-g100 shadow-[0_18px_40px_rgba(0,0,0,0.12)] select-none"
+      aria-hidden="true"
+    >
+      <div className="absolute inset-x-0 top-0 flex h-[52px] items-center justify-center bg-main-black">
+        {/* Figma 255:7421 (107.61 × 28.04) — 제목 막대와 같은 배경색으로 내보낸 이미지 */}
+        <img className="h-[28.04px] w-[107.61px]" src={logoLettering} width={108} height={28} alt="" />
+        <img className="absolute top-4 right-7" src={iconX} width={20} height={20} alt="" />
       </div>
 
-      <div className={styles.monthBar}>
-        <span className={styles.month}>2026년 10월</span>
-        <span className={styles.navGroup}>
-          <span className={styles.navBtn}>
+      <div className="absolute top-[76px] left-7 flex items-center gap-4">
+        <span className="text-[24px] leading-[27px] font-semibold text-[#000]">2026년 10월</span>
+        <span className="flex items-center gap-1">
+          <span className={clsx(NAV_BTN, 'w-7')}>
             <img src={chevronLeft} width={20} height={20} alt="" />
           </span>
-          <span className={styles.todayBtn}>오늘</span>
-          <span className={styles.navBtn}>
+          <span className={clsx(NAV_BTN, 'px-2 text-[16px] font-semibold text-gray-g80')}>오늘</span>
+          <span className={clsx(NAV_BTN, 'w-7')}>
             <img src={chevronRight} width={20} height={20} alt="" />
           </span>
         </span>
       </div>
 
-      <div className={styles.calendar}>
+      <div className="absolute top-[124px] left-7">
         <Calendar day23Event={day23Event} day23Kind={day23Kind} />
       </div>
 
-      <div className={styles.sideHead}>
-        <span className={styles.sideTitle}>채워 주세요</span>
-        <motion.span key={count} className={styles.count} initial={{ y: -4, opacity: 0.4 }} animate={{ y: 0, opacity: 1 }}>
+      <div className="absolute top-[78px] left-[918px] flex items-center gap-2">
+        <span className="text-[24px] leading-[25px] font-semibold">채워 주세요</span>
+        <motion.span
+          key={count}
+          className="inline-block text-[18px] font-medium"
+          initial={{ y: -4, opacity: 0.4 }}
+          animate={{ y: 0, opacity: 1 }}
+        >
           {count}
         </motion.span>
       </div>
 
-      <div className={styles.character}>
+      {/* 새 캐릭터 (Figma Character, 76 × 74.24) — 앞발이 입력창 위에 걸치도록 입력창보다 위에 그립니다 */}
+      <div className="absolute top-[55px] left-[1222px] z-1 h-[74.24px] w-[76px]">
         <CatFace mood={catMood} />
       </div>
 
       <div
         ref={inputRef}
-        className={`${styles.input} ${inputHint ? styles.inputHint : ''} ${inputActive ? styles.inputActive : ''}`}
+        className={clsx(
+          'absolute top-[124px] left-[918px] flex min-h-[140px] w-[390px] flex-col items-end gap-3 rounded-[8px] bg-gray-g00 px-2.5 pt-8 pb-3 shadow-[0_2px_6px_rgba(42,42,42,0.1)] outline-3 transition-[outline-color,box-shadow] duration-200 ease-[ease]',
+          inputActive
+            ? // 위에 올라왔을 때: 검은 실선
+              'outline-offset-0 outline-main-black outline-solid'
+            : inputHint
+              ? // 잡고 있는 동안: 놓을 곳을 점선으로 표시
+                'outline-offset-4 outline-main-black outline-dashed'
+              : 'outline-transparent outline-solid',
+        )}
       >
         <AnimatePresence>
           {(inputHint || inputActive) && (
             <motion.span
-              className={styles.dropLabel}
+              className="pointer-events-none absolute top-[-42px] left-1/2 rounded-[6px] bg-main-black px-3 py-[5px] text-[15px] font-semibold whitespace-nowrap text-gray-g00"
               initial={{ opacity: 0, y: 6, x: '-50%' }}
               animate={{ opacity: 1, y: 0, x: '-50%' }}
               exit={{ opacity: 0, x: '-50%' }}
@@ -92,12 +119,12 @@ export const MoaNyangApp = forwardRef<HTMLDivElement, MoaNyangAppProps>(function
             </motion.span>
           )}
         </AnimatePresence>
-        <div className={styles.inputArea}>
+        <div className="flex w-full flex-col gap-8">
           <AnimatePresence mode="wait" initial={false}>
             {inputText ? (
               <motion.p
                 key="text"
-                className={styles.inputText}
+                className={clsx(INPUT_LINE_TEXT, 'text-[#000]')}
                 initial={{ opacity: 0, y: 4 }}
                 animate={{ opacity: 1, y: 0 }}
                 exit={{ opacity: 0, scale: 0.96, transition: { duration: 0.2 } }}
@@ -108,7 +135,7 @@ export const MoaNyangApp = forwardRef<HTMLDivElement, MoaNyangAppProps>(function
             ) : (
               <motion.p
                 key="placeholder"
-                className={styles.placeholder}
+                className={clsx(INPUT_LINE_TEXT, 'text-gray-g60')}
                 initial={{ opacity: 0 }}
                 animate={{ opacity: 1 }}
                 exit={{ opacity: 0 }}
@@ -118,12 +145,19 @@ export const MoaNyangApp = forwardRef<HTMLDivElement, MoaNyangAppProps>(function
               </motion.p>
             )}
           </AnimatePresence>
-          <div className={styles.inputLine} />
+          <div className="h-px bg-gray-g40" />
         </div>
-        <span className={`${styles.feedBtn} ${feedPressed ? styles.feedPressed : ''}`}>먹이주기</span>
+        <span
+          className={clsx(
+            'rounded-[6px] bg-main-black px-2 py-1 text-[14px] leading-[22px] font-medium text-gray-g00 transition-transform duration-[120ms] ease-[ease]',
+            feedPressed && '[transform:scale(0.92)]',
+          )}
+        >
+          먹이주기
+        </span>
       </div>
 
-      <div className={styles.list}>{list}</div>
+      <div className="absolute top-[292px] left-[918px] flex w-[390px] flex-col gap-[17px]">{list}</div>
     </div>
   );
 });

@@ -100,3 +100,37 @@
 @utility bg-check-mark {
   background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12'%3E%3Cpath d='M2.5 6.2 5 8.6l4.5-5' fill='none' stroke='white' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
 }
+
+/* 히어로 데모의 우클릭 메뉴·붙여넣기 안내가 살짝 떠오르며 나타납니다 (animate-[pop_…]) */
+@keyframes pop {
+  from {
+    opacity: 0;
+    transform: translateY(-3px) scale(0.96);
+  }
+}
+
+/* 체험판: 지금 눌러야 할 버튼에 분홍 링이 퍼졌다 사라집니다 (animate-[nudgeRing_…]) */
+@keyframes nudgeRing {
+  0% {
+    box-shadow: 0 0 0 0 color-mix(in srgb, var(--color-accent-default) 65%, transparent);
+  }
+  70%,
+  100% {
+    box-shadow: 0 0 0 10px color-mix(in srgb, var(--color-accent-default) 0%, transparent);
+  }
+}
+
+/* 체험판: 끌어서 합칠 카드 — 카드 그림자는 유지하고 분홍 링을 더합니다 (animate-[nudgeCardRing_…]) */
+@keyframes nudgeCardRing {
+  0% {
+    box-shadow:
+      0 2px 12px 2px rgba(42, 42, 42, 0.1),
+      0 0 0 0 color-mix(in srgb, var(--color-accent-default) 70%, transparent);
+  }
+  70%,
+  100% {
+    box-shadow:
+      0 2px 12px 2px rgba(42, 42, 42, 0.1),
+      0 0 0 16px color-mix(in srgb, var(--color-accent-default) 0%, transparent);
+  }
+}

@@ -269,7 +269,7 @@ export function Notify() {
                           >
                             <input
                               id={`${ids.os}-${o.value}`}
-                              className="visually-hidden"
+                              className="sr-only"
                               type="checkbox"
                               name="os"
                               value={o.value}
