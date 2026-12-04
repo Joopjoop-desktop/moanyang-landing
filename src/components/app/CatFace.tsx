@@ -3,7 +3,6 @@ import characterStart from '../../assets/figma/character-start.png';
 import characterOpenMouth from '../../assets/figma/character-open-mouth.png';
 import characterEating from '../../assets/figma/character-eating.png';
 import characterDefault from '../../assets/figma/character-default.png';
-import styles from './CatFace.module.css';
 
 /** Figma '캐릭터 최종'의 네 가지 표정 */
 export type CatMood = 'start' | 'openMouth' | 'eating' | 'default';
@@ -21,11 +20,13 @@ const MOODS: Record<CatMood, string> = {
  */
 export function CatFace({ mood }: { mood: CatMood }) {
   return (
-    <span className={styles.wrap}>
+    // 부모 크기에 맞춰 늘어납니다
+    <span className="relative block size-full">
       {(Object.keys(MOODS) as CatMood[]).map((m) => (
         <motion.img
           key={m}
-          className={styles.character}
+          // 내보낸 이미지에 그림자 여백이 조금 있어 칸을 꽉 채웁니다
+          className="absolute inset-0 size-full max-w-none origin-[50%_80%] object-contain"
           src={MOODS[m]}
           alt=""
           initial={false}

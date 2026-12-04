@@ -6,7 +6,7 @@ import { TaskCard } from '../components/app/TaskCard';
 import { mergedTask, taskFromChat, taskFromMail, type Task } from '../data/demo';
 import arrow from '../assets/figma/arrow-right.svg';
 import eventTodo from '../assets/figma/event-todo.svg';
-import styles from './Values.module.css';
+import clsx from 'clsx';
 
 const sampleCards: Task[] = [
   { id: 'v1', title: '제안서 초안 작성', time: '10/15 09:12', tags: ['no-date'] },
@@ -79,7 +79,7 @@ function useDelayedFlag(active: boolean, delay: number) {
 
 function Cards({ tasks, delay = 0 }: { tasks: Task[]; delay?: number }) {
   return (
-    <div className={styles.cards}>
+    <div className="flex flex-col gap-2">
       {tasks.map((t, i) => (
         <motion.div key={t.id} variants={pop} custom={delay + i * 0.12}>
           <TaskCard task={t} size="sm" />
@@ -89,34 +89,28 @@ function Cards({ tasks, delay = 0 }: { tasks: Task[]; delay?: number }) {
   );
 }
 
-function Column({ label, children, className }: { label: string; children: ReactNode; className?: string }) {
+/** width: 칸 너비 (기본은 남은 너비를 나눠 가짐) */
+function Column({ label, children, width = 'flex-1' }: { label: string; children: ReactNode; width?: string }) {
   return (
-    <div className={`${styles.column} ${className ?? ''}`}>
-      <p className={styles.colLabel}>{label}</p>
+    <div className={clsx(width, 'flex min-w-0 flex-col gap-2')}>
+      <p className="text-[11px] font-medium text-text-tertiary">{label}</p>
       {children}
     </div>
   );
 }
 
 function Arrow({ delay }: { delay: number }) {
-  return (
-    <motion.img
-      className={styles.arrow}
-      src={arrow}
-      width={28}
-      height={28}
-      alt=""
-      variants={nudge}
-      custom={delay}
-    />
-  );
+  return <motion.img className="shrink-0" src={arrow} width={28} height={28} alt="" variants={nudge} custom={delay} />;
 }
 
 function Vignette({ children, label }: { children: ReactNode; label: string }) {
   return (
-    <figure className={styles.vignetteWrap} aria-label={label}>
+    <figure className="m-0 min-w-0 flex-1 max-xl:max-w-[635px]" aria-label={label}>
       <Scaled baseWidth={635}>
-        <div className={styles.vignette}>{children}</div>
+        {/* 기준 너비 635 — 좁은 화면에서는 Scaled가 비율대로 줄입니다 */}
+        <div className="flex w-[635px] items-center gap-5 rounded-lg border border-border-default bg-bg-surface p-6">
+          {children}
+        </div>
       </Scaled>
     </figure>
   );
@@ -149,18 +143,22 @@ function Value({
   return (
     <motion.li
       ref={ref}
-      className={styles.value}
+      className="flex items-center gap-12 border-b border-border-default py-12 max-sm:py-9 max-xl:flex-col max-xl:items-stretch max-xl:gap-6"
       initial={reduce ? false : 'hidden'}
       animate={reduce || play ? 'shown' : 'hidden'}
     >
-      <div className={styles.copy}>
-        <motion.p className={styles.num} variants={fadeUp} custom={0}>
+      <div className="flex flex-[0_0_453px] flex-col gap-3 max-xl:max-w-[560px] max-xl:basis-auto">
+        <motion.p className="text-[13px] font-medium text-accent-strong" variants={fadeUp} custom={0}>
           {num}
         </motion.p>
-        <motion.h3 className={styles.valueTitle} variants={fadeUp} custom={0.06}>
+        <motion.h3
+          className="text-[30px] leading-[1.3] font-bold tracking-[-0.025em] text-text-primary max-sm:text-[24px]"
+          variants={fadeUp}
+          custom={0.06}
+        >
           {title}
         </motion.h3>
-        <motion.p className={styles.desc} variants={fadeUp} custom={0.12}>
+        <motion.p className="text-[16px] leading-[1.7] text-text-secondary" variants={fadeUp} custom={0.12}>
           {desc}
         </motion.p>
       </div>
@@ -171,20 +169,23 @@ function Value({
 
 const WEEK = [19, 20, 21, 22, 23];
 
+const mini =
+  'flex gap-2 rounded-sm border border-border-default bg-bg-subtle px-[11px] py-[9px] text-[12.5px] whitespace-nowrap text-text-secondary';
+
 /** 01: 메일·카톡 칸이 들어오고, 화살표 뒤에 카드가 하나씩 생깁니다 (행의 변형만으로 재생) */
 function SourcesVignette() {
   return (
     <Vignette label="메일과 메신저 메시지 세 개가 모아냥 카드 세 장으로 정리된 모습">
       <Column label="메일 · 메신저">
-        <div className={styles.minis}>
-          <motion.p className={styles.mini} variants={slideIn} custom={0.1}>
-            <b>메일</b>제안서 초안 작성 부탁…
+        <div className="flex flex-col gap-2">
+          <motion.p className={mini} variants={slideIn} custom={0.1}>
+            <b className="font-bold text-text-primary">메일</b>제안서 초안 작성 부탁…
           </motion.p>
-          <motion.p className={styles.mini} variants={slideIn} custom={0.2}>
-            <b>카톡</b>회의록 공유 부탁해요…
+          <motion.p className={mini} variants={slideIn} custom={0.2}>
+            <b className="font-bold text-text-primary">카톡</b>회의록 공유 부탁해요…
           </motion.p>
-          <motion.p className={styles.mini} variants={slideIn} custom={0.3}>
-            <b>메일</b>견적서 검토 요청…
+          <motion.p className={mini} variants={slideIn} custom={0.3}>
+            <b className="font-bold text-text-primary">메일</b>견적서 검토 요청…
           </motion.p>
         </div>
       </Column>
@@ -207,7 +208,7 @@ function MergeVignette({ play }: { play: boolean }) {
       <Arrow delay={0.45} />
       <Column label="합친 후 · 카드 1">
         {/* 펼쳐진 높이만큼 자리를 미리 잡아 두어, 펼칠 때 행 높이가 흔들리지 않게 합니다 */}
-        <div className={styles.mergedSlot}>
+        <div className="min-h-[222px]">
           <motion.div variants={pop} custom={0.6}>
             <TaskCard task={mergedTask} expanded={merged} size="sm" />
           </motion.div>
@@ -223,23 +224,31 @@ function CalendarVignette({ play }: { play: boolean }) {
   const placed = useDelayedFlag(play, 950);
   return (
     <Vignette label="채워 주세요 목록의 카드와 10월 23일에 일정이 올라간 주간 캘린더">
-      <Column label="채워 주세요 · 2" className={styles.narrow}>
+      <Column label="채워 주세요 · 2" width="flex-[0_0_216px]">
         <Cards tasks={pendingCards} delay={0.1} />
       </Column>
       <Arrow delay={0.45} />
-      <Column label="10월 19일 – 23일" className={styles.week}>
-        <motion.div className={styles.weekRow} variants={pop} custom={0.55}>
+      <Column label="10월 19일 – 23일" width="flex-[0_0_303px]">
+        <motion.div
+          className="flex overflow-hidden rounded-[6px] shadow-[0_1px_4px_rgba(42,42,42,0.1)]"
+          variants={pop}
+          custom={0.55}
+        >
           {WEEK.map((d) => (
-            <div key={d} className={styles.day}>
-              <span>{d}</span>
+            <div
+              key={d}
+              className="flex h-[66px] w-[60.6px] flex-col gap-[3px] bg-gray-g00 px-[3px] py-[5px] text-[11px] leading-[13px] text-gray-g100"
+            >
+              <span className="pl-[3px]">{d}</span>
               {d === 23 && placed && (
                 <motion.span
-                  className={styles.dayEvent}
+                  // 칸이 좁아 일정 이름은 두 줄까지 줄바꿈합니다 ('제안서 / 초안')
+                  className="flex items-start gap-[3px] overflow-hidden rounded-[4px] border border-gray-g40 px-[3px] py-0.5 text-[10px] leading-[12px] text-main-black"
                   initial={reduce ? false : { opacity: 0, y: -8, scale: 0.85 }}
                   animate={{ opacity: 1, y: 0, scale: 1 }}
                   transition={{ type: 'spring', stiffness: 520, damping: 22 }}
                 >
-                  <img src={eventTodo} width={6} height={6} alt="" />
+                  <img className="mt-[3px] shrink-0" src={eventTodo} width={6} height={6} alt="" />
                   제안서 초안
                 </motion.span>
               )}
@@ -253,7 +262,7 @@ function CalendarVignette({ play }: { play: boolean }) {
 
 export function Values() {
   return (
-    <section id="how" className={styles.section} aria-labelledby="how-title">
+    <section id="how" className="pt-[120px] pb-10 max-sm:pt-20" aria-labelledby="how-title">
       <div className="container">
         <SectionHead
           id="how-title"
@@ -266,8 +275,12 @@ export function Values() {
             </>
           }
         />
-        <ol className={styles.values}>
-          <Value num="01" title="흩어진 요청을 한곳으로" desc="메일과 메신저에서 필요한 부분만 골라 넣으면, 할&nbsp;일&nbsp;카드로 정리됩니다.">
+        <ol className="border-t border-border-default">
+          <Value
+            num="01"
+            title="흩어진 요청을 한곳으로"
+            desc="메일과 메신저에서 필요한 부분만 골라 넣으면, 할&nbsp;일&nbsp;카드로 정리됩니다."
+          >
             {() => <SourcesVignette />}
           </Value>
 

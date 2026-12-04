@@ -1,6 +1,6 @@
 import { useState } from 'react';
+import clsx from 'clsx';
 import { SectionHead } from '../components/SectionHead';
-import styles from './Download.module.css';
 
 /*
  * 다운로드 섹션 — 버튼은 설치 파일 공개 저장소(moanyang-releases)의 최신 Release로 바로 연결됩니다. (앱 코드 저장소는 비공개)
@@ -33,7 +33,10 @@ const RELEASE_URL = 'https://github.com/Joopjoop-desktop/moanyang-releases/relea
  * 설치 파일·지원 환경은 랜딩 이슈 #1, 데스크톱 배포 이슈(moanyang-desktop#42) 기준입니다.
  * 코드 서명이 없어 처음 실행할 때 보안 경고가 뜰 수 있어, 그 넘기는 방법을 단계에 함께 적었습니다.
  */
-const OS: Record<OsKey, { name: string; Icon: typeof AppleIcon; requirement: string; file: string; href: string; steps: Step[] }> = {
+const OS: Record<
+  OsKey,
+  { name: string; Icon: typeof AppleIcon; requirement: string; file: string; href: string; steps: Step[] }
+> = {
   windows: {
     name: 'Windows',
     Icon: WindowsIcon,
@@ -74,10 +77,14 @@ function detectOs(): OsKey {
 function DownloadButton({ os }: { os: OsKey }) {
   const { Icon, name, file, href } = OS[os];
   return (
-    <a className={styles.button} href={href}>
+    // Button / MD 크기 (Button의 primary와 같은 색·반응). 터치 기기에서는 내려받아도 설치할 수 없어 숨기고 안내 문구를 보여줍니다
+    <a
+      className="inline-flex h-[52px] min-w-[260px] items-center gap-2.5 rounded-md border border-bg-inverse bg-bg-inverse px-[22px] text-[16px] font-bold text-text-inverse no-underline transition-[background-color,transform] duration-150 ease-[ease] hover:bg-gray-g100 active:[transform:scale(0.98)] motion-reduce:transition-none max-sm:w-full max-sm:min-w-0 touch:hidden"
+      href={href}
+    >
       <Icon size={18} />
       {name}용 다운로드
-      <span className={styles.file}>{file}</span>
+      <span className="ml-auto pl-3 text-[13px] font-medium text-gray-g50">{file}</span>
     </a>
   );
 }
@@ -95,10 +102,10 @@ export function Download() {
   const [os, setOs] = useState<OsKey>(detectOs);
   const cur = OS[os];
   return (
-    <section id="download" className={styles.section} aria-labelledby="download-title">
+    <section id="download" className="pt-[120px] pb-10 max-sm:pt-20" aria-labelledby="download-title">
       <div className="container">
         <SectionHead id="download-title" eyebrow="다운로드" title={<Title />} />
-        <div className={styles.tabs} role="tablist" aria-label="운영체제">
+        <div className="inline-flex gap-1 rounded-[12px] bg-bg-chip p-1" role="tablist" aria-label="운영체제">
           {(['windows', 'macos'] as OsKey[]).map((k) => {
             const { Icon, name } = OS[k];
             return (
@@ -107,7 +114,12 @@ export function Download() {
                 type="button"
                 role="tab"
                 aria-selected={os === k}
-                className={`${styles.tab} ${os === k ? styles.tabOn : ''}`}
+                className={clsx(
+                  'inline-flex h-10 items-center gap-2 rounded-[9px] border-0 px-[18px] text-[15px] font-bold transition-[background-color,color] duration-150 ease-[ease] motion-reduce:transition-none',
+                  os === k
+                    ? 'bg-bg-surface text-text-primary shadow-[0_1px_4px_rgba(42,42,42,0.1)]'
+                    : 'bg-transparent text-text-tertiary',
+                )}
                 onClick={() => setOs(k)}
               >
                 <Icon size={16} />
@@ -116,25 +128,32 @@ export function Download() {
             );
           })}
         </div>
-        <div className={styles.tabPanel} role="tabpanel">
-          <ol className={styles.steps}>
+        <div
+          className="mt-4 flex items-end justify-between gap-10 rounded-xl border border-border-default bg-bg-surface p-10 max-sm:px-6 max-sm:py-7 max-lg:flex-col max-lg:items-stretch"
+          role="tabpanel"
+        >
+          <ol className="flex flex-col gap-[18px]">
             {cur.steps.map((s, i) => (
-              <li key={s.title} className={styles.step}>
-                <span className={styles.stepNum}>{String(i + 1).padStart(2, '0')}</span>
-                <span className={styles.stepBody}>
-                  <span className={styles.stepText}>{s.title}</span>
-                  {s.note && <span className={styles.stepNote}>{s.note}</span>}
+              <li key={s.title} className="flex items-baseline gap-4">
+                <span className="flex-[0_0_20px] text-[13px] font-medium text-accent-strong tabular-nums">
+                  {String(i + 1).padStart(2, '0')}
+                </span>
+                <span className="flex flex-col gap-1.5">
+                  <span className="text-[20px] font-bold tracking-[-0.02em] max-sm:text-[17px]">{s.title}</span>
+                  {s.note && <span className="text-[14px] leading-[1.6] text-text-tertiary">{s.note}</span>}
                 </span>
               </li>
             ))}
           </ol>
-          <div className={styles.tabAction}>
+          <div className="flex flex-col items-end gap-3 max-lg:items-stretch">
             <DownloadButton os={os} />
-            <p className={styles.meta}>{cur.requirement}</p>
-            <p className={styles.mobileNote}>모아냥은 데스크톱 앱이에요. 컴퓨터에서 내려받아 주세요.</p>
+            <p className="flex items-center gap-2 text-[14px] text-text-tertiary">{cur.requirement}</p>
+            <p className="hidden text-[14px] text-text-secondary touch:block">
+              모아냥은 데스크톱 앱이에요. 컴퓨터에서 내려받아 주세요.
+            </p>
           </div>
         </div>
-        <p className={styles.footnote}>설치 방법은 정식 배포에 맞춰 바뀔 수 있어요.</p>
+        <p className="mt-3.5 pl-1 text-[13px] text-text-tertiary">설치 방법은 정식 배포에 맞춰 바뀔 수 있어요.</p>
       </div>
     </section>
   );

@@ -8,11 +8,39 @@ import type { CatMood } from '../../components/app/CatFace';
 import { chat, eventTitle, mail, mergedTask, taskFromChat, taskFromMail } from '../../data/demo';
 import { trackMergeComplete, trackTryStart } from '../../lib/analytics';
 import { useMedia } from '../../lib/useMedia';
-import { NEXT_TEXT, NEXT_TEXT_TOUCH, STEP_LABELS, initialTryState, inputTextOf, tryReducer, type Method } from './tryReducer';
+import {
+  NEXT_TEXT,
+  NEXT_TEXT_TOUCH,
+  STEP_LABELS,
+  initialTryState,
+  inputTextOf,
+  tryReducer,
+  type Method,
+} from './tryReducer';
 import { useDragToTarget } from './useDragToTarget';
 import mailIcon from '../../assets/figma/icon-mail-15.svg';
 import chatIcon from '../../assets/figma/icon-chat-15.svg';
-import styles from './TryPanel.module.css';
+import clsx from 'clsx';
+
+/** 지금 눌러야 할 버튼 — 분홍 링이 천천히 퍼졌다 사라지기를 3번 하고 멈춤 (동작 줄이기면 링만 표시) */
+const NUDGE =
+  'animate-[nudgeRing_1.6s_ease-out_0.4s_3] motion-reduce:animate-none motion-reduce:shadow-[0_0_0_3px_var(--color-accent-mark)]';
+/** 마우스에서는 보이지 않다가, 키보드로 포커스하면 나타나는 버튼 */
+const KEYBOARD_ONLY = 'not-focus-visible:sr-only';
+/** 받은 메시지 카드 공통 */
+const MESSAGE =
+  'relative flex flex-col gap-2 rounded-[12px] border bg-bg-surface p-3.5 transition-[opacity,border-color,box-shadow] duration-[250ms,250ms,200ms] ease-[ease] motion-reduce:transition-none';
+/** 지금 할 차례인 메시지 — 분홍 번짐 + 부드러운 그림자로 띄워 보이게 */
+const MESSAGE_ACTIVE =
+  'border-accent-default shadow-[0_0_0_4px_var(--color-accent-mark),0_10px_24px_color-mix(in_srgb,var(--color-accent-strong)_14%,transparent)]';
+const MESSAGE_META = 'flex items-center justify-between gap-2 text-[12px] text-text-secondary';
+const MESSAGE_SOURCE = 'flex min-w-0 items-center gap-[5px]';
+const MESSAGE_SOURCE_NAME = 'mr-[3px] font-bold text-text-primary';
+const MESSAGE_TIME = 'shrink-0 text-[11px] font-medium';
+const MESSAGE_BODY = 'text-[13.5px] leading-[1.6] text-text-body';
+const MESSAGE_ACTION = 'flex items-center gap-2.5 pt-1';
+/** 서비스 화면 액자 */
+const PREVIEW_FRAME = 'rounded-[9px] shadow-[0_9px_20px_rgba(0,0,0,0.12)]';
 
 const FEED_MS = 900;
 /** 끌어다 놓은 뒤 고양이가 웃는 시간 (카드는 이미 생긴 상태) */
@@ -23,7 +51,10 @@ const MERGE_MS = 1700;
 const followPointer = (dragging: boolean) =>
   dragging
     ? { x: { duration: 0 }, y: { duration: 0 } }
-    : { x: { type: 'spring', stiffness: 500, damping: 34 }, y: { type: 'spring', stiffness: 500, damping: 34 } } as const;
+    : ({
+        x: { type: 'spring', stiffness: 500, damping: 34 },
+        y: { type: 'spring', stiffness: 500, damping: 34 },
+      } as const);
 
 /** 좁은 화면에서는 서비스 화면 중 '채워 주세요' 영역만 크게 보여줍니다 */
 const MOBILE_CROP = { x: 896, y: 56, w: 432, h: 470 };
@@ -137,7 +168,12 @@ export function TryPanel() {
           className={
             step === 2 && !busy && !touchOnly
               ? // 마우스: 잡을 수 있는 카드임을 링으로 알려 줍니다 (잡으면 멈춤)
-                `${styles.draggableCard} ${cardDrag.dragging ? '' : styles.nudgeCard}`
+                clsx(
+                  'cursor-grab active:cursor-grabbing',
+                  // 카드 그림자는 유지하고 분홍 링을 더해 3번 퍼뜨림 (서비스 화면 기준 크기)
+                  !cardDrag.dragging &&
+                    'animate-[nudgeCardRing_1.6s_ease-out_0.5s_3] motion-reduce:animate-none motion-reduce:shadow-[0_2px_12px_2px_rgba(42,42,42,0.1),0_0_0_4px_var(--color-accent-mark)]',
+                )
               : undefined
           }
           initial={{ opacity: 0, y: -12, scale: 0.96 }}
@@ -178,40 +214,62 @@ export function TryPanel() {
   const chatActive = step === 1 && !busy;
 
   return (
-    <div className={styles.panel}>
-      <ol className={styles.stepper} aria-label="체험 단계">
+    <div className="pb-12">
+      <ol className="flex gap-2 max-md:gap-1.5" aria-label="체험 단계">
         {STEP_LABELS.map((label, i) => {
           const done = step > i || (step === 3 && i === 2);
           const current = !done && step === i;
           return (
             <li
               key={label}
-              className={`${styles.step} ${current ? styles.stepCurrent : ''} ${done ? styles.stepDone : ''}`}
+              className={clsx(
+                'flex min-w-0 flex-1 items-center gap-2.5 rounded-md bg-bg-surface text-[14px] font-bold max-md:flex-col max-md:items-start max-md:gap-1.5 max-md:text-[12.5px]',
+                current
+                  ? 'border-2 border-text-primary px-[13px] py-[11px] text-text-primary max-md:p-[9px]'
+                  : 'border border-border-default px-3.5 py-3 max-md:p-2.5',
+                !current && (done ? 'text-text-secondary' : 'text-text-tertiary'),
+              )}
               aria-current={current ? 'step' : undefined}
             >
-              <span className={styles.stepNum} aria-hidden="true">
+              <span
+                className={clsx(
+                  'inline-flex size-6 shrink-0 items-center justify-center rounded-[12px] text-[12px]',
+                  current
+                    ? 'bg-bg-inverse text-text-inverse'
+                    : clsx('text-text-secondary', done ? 'bg-border-default' : 'bg-bg-chip'),
+                )}
+                aria-hidden="true"
+              >
                 {done ? '✓' : i + 1}
               </span>
-              <span className={styles.stepLabel}>
+              <span className="truncate max-md:whitespace-normal">
                 {label}
-                {done && <span className="visually-hidden"> (완료)</span>}
+                {done && <span className="sr-only"> (완료)</span>}
               </span>
             </li>
           );
         })}
       </ol>
 
-      <div className={styles.nextBar}>
-        <span className={styles.key}>{step === 3 ? '완료' : '다음'}</span>
-        <p ref={statusRef} className={styles.nextText} role="status" tabIndex={-1}>
+      <div className="mt-4 flex min-h-[52px] items-center gap-3 rounded-md bg-bg-inverse px-4 py-3 max-md:flex-wrap">
+        <span className="shrink-0 rounded-[6px] bg-bg-surface px-2 py-[3px] text-[11px] font-medium text-text-primary">
+          {step === 3 ? '완료' : '다음'}
+        </span>
+        {/* 문구가 단계마다 길이가 달라도 막대 높이가 바뀌지 않도록 두 줄 높이를 잡아 두고, 한 줄일 때는 가운데 정렬 */}
+        <p
+          ref={statusRef}
+          className="flex min-h-[3em] min-w-0 flex-1 items-center text-[15px] leading-[1.5] text-text-inverse focus:outline-none max-md:basis-[calc(100%-60px)] max-md:text-[14px]"
+          role="status"
+          tabIndex={-1}
+        >
           {(touchOnly ? NEXT_TEXT_TOUCH : NEXT_TEXT)[step]}
         </p>
-        <div className={styles.nextActions}>
+        <div className="flex shrink-0 gap-3 max-md:w-full max-md:*:flex-1">
           {step === 2 && (
             <Button
               variant="accent"
               // 터치 화면에서만 보이고, 마우스에서는 끌어서 합치도록 숨깁니다 (키보드로 Tab 이동하면 나타남)
-              className={touchOnly ? (busy ? undefined : styles.nudge) : styles.keyboardOnly}
+              className={touchOnly ? (busy ? undefined : NUDGE) : KEYBOARD_ONLY}
               onClick={() => merge('button')}
               disabled={busy}
             >
@@ -219,56 +277,56 @@ export function TryPanel() {
             </Button>
           )}
           {/* 처음부터 자리를 잡아 두고 0단계에서는 숨깁니다 — 나타날 때 막대 높이가 바뀌지 않도록 */}
-          <Button variant="light" className={step === 0 ? styles.reserved : undefined} onClick={reset}>
+          <Button variant="light" className={step === 0 ? 'invisible' : undefined} onClick={reset}>
             다시 해보기
           </Button>
         </div>
       </div>
 
-      <div className={styles.grid}>
-        <div className={styles.inbox}>
-          <div className={styles.inboxHead}>
+      <div className="mt-6 flex items-start gap-6 max-xl:flex-col max-xl:items-stretch">
+        <div className="flex flex-[0_0_371px] flex-col gap-3 max-xl:basis-auto">
+          <div className="flex items-center justify-between text-[12px] text-text-tertiary">
             <p>
-              <strong>받은 메시지</strong> <span>예시</span>
+              <strong className="text-[15px] font-bold text-text-primary">받은 메시지</strong> <span>예시</span>
             </p>
-            <span className={styles.inboxHint}>{touchOnly ? '버튼으로 진행해요' : '메일은 끌어서, 카톡은 버튼으로'}</span>
+            <span>{touchOnly ? '버튼으로 진행해요' : '메일은 끌어서, 카톡은 버튼으로'}</span>
           </div>
 
           <motion.article
-            className={`${styles.message} ${mailDone ? styles.messageDone : styles.messageActive} ${
-              step === 0 && !busy ? styles.draggable : ''
-            } ${mailDrag.dragging ? styles.dragging : ''}`}
+            className={clsx(
+              MESSAGE,
+              mailDone ? 'border-border-default opacity-50' : MESSAGE_ACTIVE,
+              step === 0 && !busy && 'cursor-grab',
+              mailDrag.dragging && 'z-10 cursor-grabbing shadow-[0_16px_36px_rgba(0,0,0,0.18)]',
+            )}
             animate={{ x: mailDrag.offset.x, y: mailDrag.offset.y }}
             // 입력창에 놓았으면 제자리로 날아가지 않고 바로 '넣었어요' 상태로 돌아옵니다
             transition={followPointer(mailDrag.dragging || mailDrag.dropped)}
             aria-label="메일 메시지"
             {...mailDrag.bind}
           >
-            <div className={styles.meta}>
-              <span className={styles.source}>
+            <div className={MESSAGE_META}>
+              <span className={MESSAGE_SOURCE}>
                 <img src={mailIcon} width={15} height={15} alt="" />
-                <b>메일</b>
+                <b className={MESSAGE_SOURCE_NAME}>메일</b>
                 <span>{mail.sender}</span>
               </span>
-              <span className={styles.time}>{mail.time}</span>
+              <span className={MESSAGE_TIME}>{mail.time}</span>
             </div>
-            <p className={styles.subject}>{mail.subject}</p>
-            <p className={styles.body}>{mail.lines.join(' ')}</p>
-            <div className={styles.action}>
+            <p className="text-[14px] font-bold text-text-primary">{mail.subject}</p>
+            <p className={MESSAGE_BODY}>{mail.lines.join(' ')}</p>
+            <div className={MESSAGE_ACTION}>
               {mailDone ? (
                 <Button disabled>넣었어요</Button>
               ) : touchOnly ? (
                 // 터치 화면은 드래그가 없으므로 버튼으로 진행합니다
-                <Button
-                  className={busy ? undefined : styles.nudge}
-                  onClick={() => insertMail('button')}
-                  disabled={busy}
-                >
+                <Button className={busy ? undefined : NUDGE} onClick={() => insertMail('button')} disabled={busy}>
                   메일 내용 넣기
                 </Button>
               ) : (
                 <>
-                  <span className={styles.dragHint}>
+                  {/* 마우스 사용자용 끌기 안내 (버튼 대신) */}
+                  <span className="inline-flex min-h-11 items-center gap-1.5 text-[13px] font-medium text-accent-strong">
                     <svg width="14" height="14" viewBox="0 0 14 14" aria-hidden="true">
                       <circle cx="5" cy="3" r="1.2" fill="currentColor" />
                       <circle cx="9" cy="3" r="1.2" fill="currentColor" />
@@ -280,7 +338,7 @@ export function TryPanel() {
                     카드를 잡아서 오른쪽 입력창에 놓아 보세요
                   </span>
                   {/* 마우스에서는 숨기고, 키보드로 Tab 이동하면 나타나는 버튼 */}
-                  <Button className={styles.keyboardOnly} onClick={() => insertMail('button')} disabled={busy}>
+                  <Button className={KEYBOARD_ONLY} onClick={() => insertMail('button')} disabled={busy}>
                     메일 내용 넣기
                   </Button>
                 </>
@@ -289,42 +347,44 @@ export function TryPanel() {
           </motion.article>
 
           <article
-            className={`${styles.message} ${
-              chatDone ? styles.messageDone : chatActive ? styles.messageActive : styles.messageLocked
-            }`}
+            className={clsx(
+              MESSAGE,
+              chatDone
+                ? 'border-border-default opacity-50'
+                : chatActive
+                  ? MESSAGE_ACTIVE
+                  : 'border-border-default opacity-[0.55]',
+            )}
             aria-label="카톡 메시지"
           >
-            <div className={styles.meta}>
-              <span className={styles.source}>
+            <div className={MESSAGE_META}>
+              <span className={MESSAGE_SOURCE}>
                 <img src={chatIcon} width={15} height={15} alt="" />
-                <b>카톡</b>
+                <b className={MESSAGE_SOURCE_NAME}>카톡</b>
                 <span>{chat.sender}</span>
               </span>
-              <span className={styles.time}>{chat.time}</span>
+              <span className={MESSAGE_TIME}>{chat.time}</span>
             </div>
-            <p className={styles.body}>{chat.text}</p>
-            <div className={styles.action}>
+            <p className={MESSAGE_BODY}>{chat.text}</p>
+            <div className={MESSAGE_ACTION}>
               {chatDone ? (
                 <Button disabled>넣었어요</Button>
               ) : (
                 <>
-                  <Button
-                    className={chatActive ? styles.nudge : undefined}
-                    onClick={pasteChat}
-                    disabled={!chatActive}
-                  >
+                  <Button className={chatActive ? NUDGE : undefined} onClick={pasteChat} disabled={!chatActive}>
                     복사해서 붙여넣기
                   </Button>
-                  {step === 0 && <span className={styles.lockedHint}>메일을 먼저 넣어 보세요</span>}
+                  {step === 0 && <span className="text-[12px] text-text-tertiary">메일을 먼저 넣어 보세요</span>}
                 </>
               )}
             </div>
           </article>
         </div>
 
-        <div className={styles.preview}>
+        {/* 세로로 쌓일 때 확대 보기가 실제 크기(1배)보다 커지지 않도록 */}
+        <div className="min-w-0 flex-1 max-xl:w-full max-xl:max-w-[824px]">
           {narrow ? (
-            <Scaled baseWidth={APP_WIDTH} baseHeight={APP_HEIGHT} crop={MOBILE_CROP} className={styles.previewFrame}>
+            <Scaled baseWidth={APP_WIDTH} baseHeight={APP_HEIGHT} crop={MOBILE_CROP} className={PREVIEW_FRAME}>
               {app}
             </Scaled>
           ) : (
@@ -332,7 +392,11 @@ export function TryPanel() {
               baseWidth={APP_WIDTH}
               baseHeight={APP_HEIGHT}
               crop={DESKTOP_CROP}
-              className={`${styles.previewFrame} ${styles.previewZoom}`}
+              // 서비스 화면 일부를 잘라 보여주므로, 잘린 왼쪽 캘린더가 자연스럽게 사라지도록 흐리게 처리
+              className={clsx(
+                PREVIEW_FRAME,
+                'border border-border-default bg-gray-g20 after:pointer-events-none after:absolute after:inset-y-0 after:left-0 after:z-1 after:w-[72px] after:bg-[linear-gradient(to_right,var(--color-gray-g20),transparent)]',
+              )}
             >
               {app}
             </Scaled>
@@ -341,7 +405,7 @@ export function TryPanel() {
             <AnimatePresence>
               {step === 3 && (
                 <motion.p
-                  className={styles.calendarNote}
+                  className="mt-3 rounded-md border border-border-default bg-bg-surface px-3.5 py-2.5 text-[14px] text-text-body"
                   initial={{ opacity: 0, y: 6 }}
                   animate={{ opacity: 1, y: 0 }}
                   exit={{ opacity: 0 }}

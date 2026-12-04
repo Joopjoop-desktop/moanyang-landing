@@ -3,8 +3,8 @@ import { AnimatePresence, motion } from 'motion/react';
 import { Button } from '../components/Button';
 import { trackNotifySubmit } from '../lib/analytics';
 import { joinWaitlist, type Os } from '../lib/waitlist';
+import clsx from 'clsx';
 import badgeDot from '../assets/figma/badge-dot.svg';
-import styles from './Notify.module.css';
 
 const OS_OPTIONS: { value: Os; label: string }[] = [
   { value: 'windows', label: 'Windows' },
@@ -29,6 +29,17 @@ const PRIVACY_NOTICE: { label: string; value: string }[] = [
     value: '동의를 거부할 수 있으며, 거부하면 출시 알림을 받을 수 없습니다.',
   },
 ];
+
+const error = 'text-[13px] text-accent-strong';
+const label = 'p-0 text-[14px] font-bold text-text-primary';
+const optional = 'text-[13px] text-text-tertiary';
+const fieldset = 'm-0 flex min-w-0 flex-col gap-2 border-0 p-0';
+const check = 'relative flex cursor-pointer items-center gap-2.5 text-[14px] leading-[1.5] text-text-primary';
+/** 진짜 체크박스는 투명하게 겹쳐 두고, 바로 뒤의 checkBox가 모양을 그립니다 (peer) */
+const checkInput = 'peer absolute m-0 size-5 opacity-0';
+const checkBox =
+  'size-5 shrink-0 rounded-[4px] border-[1.5px] border-border-strong bg-bg-surface bg-[length:12px] bg-center bg-no-repeat transition-[background-color,border-color] duration-150 ease-[ease] peer-checked:border-bg-inverse peer-checked:bg-bg-inverse peer-checked:bg-check-mark peer-focus-visible:outline-2 peer-focus-visible:outline-offset-2 peer-focus-visible:outline-main-blue motion-reduce:transition-none';
+const panelPad = 'flex flex-col p-7 max-sm:p-5';
 
 type Errors = { email?: string; os?: string; privacy?: string };
 
@@ -138,45 +149,51 @@ export function Notify() {
   };
 
   return (
-    <section id="notify" className={styles.section} aria-labelledby="notify-title">
+    <section id="notify" className="pt-[120px] pb-10 max-sm:pt-20" aria-labelledby="notify-title">
       <div className="container">
-        <div className={styles.box}>
-          <div className={styles.copy}>
-            <p className={styles.badge}>
+        <div className="flex items-start gap-12 rounded-xl bg-bg-inverse p-14 max-sm:rounded-[16px] max-sm:px-5 max-sm:pt-8 max-sm:pb-5 max-xl:flex-col max-xl:gap-8">
+          <div className="flex flex-[0_0_407px] flex-col items-start max-xl:max-w-[560px] max-xl:basis-auto">
+            <p className="inline-flex items-center gap-2 rounded-full bg-accent-default px-[11px] py-1 text-[12px] font-medium text-text-primary">
               <img src={badgeDot} width={8} height={8} alt="" />
               현재 개발 중
             </p>
-            <h2 id="notify-title" className={styles.title}>
+            <h2
+              id="notify-title"
+              className="mt-[22px] text-[44px] leading-[1.2] font-bold tracking-[-0.03em] text-text-inverse max-sm:text-[32px]"
+            >
               출시되면
               <br />
               가장 먼저 알려드릴게요.
             </h2>
-            <p className={styles.desc}>
+            <p className="mt-[18px] text-[16px] leading-[1.7] text-border-strong">
               모아냥은 아직 출시 전인 Windows&nbsp;·&nbsp;macOS 데스크톱 앱입니다. 이 신청은 출시 알림을 받기&nbsp;위한
               것이며, 지금 앱을 내려받거나 결제하는 절차가 아닙니다.
             </p>
           </div>
 
-          <div className={styles.panel}>
+          <div className="min-w-0 flex-1 rounded-lg bg-bg-surface max-xl:w-full">
             <AnimatePresence mode="wait" initial={false}>
               {submitted ? (
                 <motion.div
                   key="done"
                   ref={focusWhenMounted}
                   tabIndex={-1}
-                  className={styles.done}
+                  className={clsx(panelPad, 'min-h-[365px] items-start justify-center gap-3.5 focus:outline-none')}
                   role="status"
                   initial={{ opacity: 0, y: 8 }}
                   animate={{ opacity: 1, y: 0 }}
                   exit={{ opacity: 0 }}
                   transition={{ duration: 0.3 }}
                 >
-                  <span className={styles.doneIcon} aria-hidden="true">
+                  <span
+                    className="inline-flex size-10 items-center justify-center rounded-full bg-accent-mark font-bold text-accent-strong"
+                    aria-hidden="true"
+                  >
                     ✓
                   </span>
-                  <p className={styles.doneTitle}>출시 알림 신청이 완료됐어요</p>
-                  <p className={styles.doneText}>
-                    <strong>{email.trim()}</strong>
+                  <p className="text-[22px] font-bold tracking-[-0.02em]">출시 알림 신청이 완료됐어요</p>
+                  <p className="text-[15px] leading-[1.7] text-text-secondary">
+                    <strong className="break-all text-text-primary">{email.trim()}</strong>
                     <br />
                     {osLabel(os)} 버전이 준비되면 알려드릴게요.
                     {beta && ' 출시 전 테스트 소식도 함께 보내드릴게요.'}
@@ -190,7 +207,7 @@ export function Notify() {
               ) : (
                 <motion.form
                   key="form"
-                  className={styles.form}
+                  className={clsx(panelPad, 'gap-5')}
                   onSubmit={onSubmit}
                   noValidate
                   initial={{ opacity: 0 }}
@@ -198,8 +215,8 @@ export function Notify() {
                   exit={{ opacity: 0 }}
                   transition={{ duration: 0.2 }}
                 >
-                  <div className={styles.field}>
-                    <label className={styles.label} htmlFor={ids.email}>
+                  <div className={fieldset}>
+                    <label className={label} htmlFor={ids.email}>
                       이메일
                     </label>
                     <input
@@ -208,7 +225,10 @@ export function Notify() {
                         focusWhenMounted(el);
                       }}
                       id={ids.email}
-                      className={`${styles.input} ${errors.email ? styles.invalid : ''}`}
+                      className={clsx(
+                        'h-12 w-full rounded-md border bg-bg-surface px-3.5 text-[16px] text-text-primary placeholder:text-text-faint focus-visible:border-transparent focus-visible:outline-2 focus-visible:-outline-offset-1 focus-visible:outline-text-primary',
+                        errors.email ? 'border-accent-strong' : 'border-border-strong',
+                      )}
                       type="email"
                       name="email"
                       inputMode="email"
@@ -224,24 +244,32 @@ export function Notify() {
                       required
                     />
                     {errors.email && (
-                      <p id={ids.emailErr} className={styles.error}>
+                      <p id={ids.emailErr} className={error}>
                         {errors.email}
                       </p>
                     )}
                   </div>
 
-                  <fieldset className={styles.field} aria-describedby={errors.os ? ids.osErr : undefined}>
-                    <legend className={styles.label}>
-                      사용하는 OS <span className={styles.optional}>(여러 개 선택 가능)</span>
+                  <fieldset className={fieldset} aria-describedby={errors.os ? ids.osErr : undefined}>
+                    <legend className={label}>
+                      사용하는 OS <span className={optional}>(여러 개 선택 가능)</span>
                     </legend>
-                    <div className={styles.osOptions}>
+                    <div className="flex gap-2">
                       {OS_OPTIONS.map((o) => {
                         const on = os.includes(o.value);
                         return (
-                          <label key={o.value} className={`${styles.os} ${on ? styles.osOn : ''}`}>
+                          <label
+                            key={o.value}
+                            className={clsx(
+                              'flex h-12 flex-1 cursor-pointer items-center justify-center rounded-md border text-[15px] font-bold transition-[background-color,border-color,color] duration-150 ease-[ease] has-[input:focus-visible]:outline-2 has-[input:focus-visible]:outline-offset-2 has-[input:focus-visible]:outline-main-blue motion-reduce:transition-none',
+                              on
+                                ? 'border-bg-inverse bg-bg-inverse text-text-inverse'
+                                : 'border-border-strong bg-bg-surface text-text-body hover:bg-gray-g20',
+                            )}
+                          >
                             <input
                               id={`${ids.os}-${o.value}`}
-                              className="visually-hidden"
+                              className="sr-only"
                               type="checkbox"
                               name="os"
                               value={o.value}
@@ -254,33 +282,33 @@ export function Notify() {
                       })}
                     </div>
                     {errors.os && (
-                      <p id={ids.osErr} className={styles.error}>
+                      <p id={ids.osErr} className={error}>
                         {errors.os}
                       </p>
                     )}
                   </fieldset>
 
-                  <label className={styles.check} htmlFor={ids.beta}>
+                  <label className={check} htmlFor={ids.beta}>
                     <input
                       id={ids.beta}
-                      className={styles.checkInput}
+                      className={checkInput}
                       type="checkbox"
                       checked={beta}
                       onChange={(e) => setBeta(e.target.checked)}
                     />
-                    <span className={styles.checkBox} aria-hidden="true" />
+                    <span className={checkBox} aria-hidden="true" />
                     <span>
-                      출시 전 테스트에 참여할 의향이 있어요&nbsp;<span className={styles.optional}>(선택)</span>
+                      출시 전 테스트에 참여할 의향이 있어요&nbsp;<span className={optional}>(선택)</span>
                     </span>
                   </label>
 
                   {/* 개인정보 수집·이용 동의 (필수) */}
-                  <div className={styles.consent}>
-                    <div className={styles.consentRow}>
-                      <label className={styles.check} htmlFor={ids.privacy}>
+                  <div className="flex flex-col gap-2.5 border-t border-border-default pt-4">
+                    <div className="flex items-center justify-between gap-3">
+                      <label className={check} htmlFor={ids.privacy}>
                         <input
                           id={ids.privacy}
-                          className={styles.checkInput}
+                          className={checkInput}
                           type="checkbox"
                           checked={privacy}
                           onChange={(e) => {
@@ -291,14 +319,15 @@ export function Notify() {
                           aria-describedby={errors.privacy ? ids.privacyErr : undefined}
                           required
                         />
-                        <span className={styles.checkBox} aria-hidden="true" />
+                        <span className={checkBox} aria-hidden="true" />
                         <span>
-                          <span className={styles.required}>[필수]</span> 개인정보 수집&#x2060;·&#x2060;이용에 동의해요
+                          <span className="font-bold text-accent-strong">[필수]</span> 개인정보
+                          수집&#x2060;·&#x2060;이용에 동의해요
                         </span>
                       </label>
                       <button
                         type="button"
-                        className={styles.noticeToggle}
+                        className="shrink-0 border-0 bg-transparent px-0.5 py-1 text-[13px] text-text-secondary underline underline-offset-[3px] hover:text-text-primary"
                         aria-expanded={noticeOpen}
                         aria-controls={ids.notice}
                         onClick={() => setNoticeOpen((v) => !v)}
@@ -307,17 +336,23 @@ export function Notify() {
                       </button>
                     </div>
                     {noticeOpen && (
-                      <dl id={ids.notice} className={styles.notice}>
+                      <dl
+                        id={ids.notice}
+                        className="m-0 flex flex-col gap-2 rounded-md bg-bg-page px-4 py-3.5 text-[13px] leading-[1.6]"
+                      >
                         {PRIVACY_NOTICE.map((n) => (
-                          <div key={n.label} className={styles.noticeRow}>
-                            <dt>{n.label}</dt>
-                            <dd>{n.value}</dd>
+                          <div
+                            key={n.label}
+                            className="grid grid-cols-[92px_1fr] gap-2 max-sm:grid-cols-1 max-sm:gap-0.5"
+                          >
+                            <dt className="font-bold text-text-primary">{n.label}</dt>
+                            <dd className="m-0 text-text-body">{n.value}</dd>
                           </div>
                         ))}
                       </dl>
                     )}
                     {errors.privacy && (
-                      <p id={ids.privacyErr} className={styles.error}>
+                      <p id={ids.privacyErr} className={error}>
                         {errors.privacy}
                       </p>
                     )}
@@ -327,7 +362,7 @@ export function Notify() {
                     {submitting ? '신청하는 중…' : '출시 알림 신청하기'}
                   </Button>
                   {formError && (
-                    <p className={styles.error} role="alert">
+                    <p className={error} role="alert">
                       {formError}
                     </p>
                   )}
