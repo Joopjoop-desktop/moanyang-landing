@@ -40,7 +40,7 @@ src/
     try-panel/             '직접 정리해 보기' 체험
       tryReducer.ts        단계 상태 (히어로와 공유하지 않음)
       useDragToTarget.ts   마우스 드래그로 놓기 (터치는 버튼으로 진행)
-  sections/                Nav, Hero, TrySection, Values, Notify, Footer
+  sections/                Nav, Hero, Values, TrySection, Download, Footer
 ```
 
 ## 분석 이벤트
@@ -52,6 +52,4 @@ src/
 | `trackHeroPlay(source)` | 히어로 연출이 처음 자동 재생될 때(`auto`), 사용자가 재생 버튼을 누를 때(`user`) |
 | `trackTryStart(method)` | 체험에서 메일을 처음 넣을 때 (`button` / `drag`) |
 | `trackMergeComplete(method)` | 체험에서 두 카드를 합쳤을 때 (`button` / `drag`) |
-| `trackNotifySubmit({ os, betaOptIn })` | 출시 알림 신청을 완료했을 때 (이메일은 담지 않음) |
 
-출시 알림 폼은 실제로 아무 데이터도 전송하지 않고 완료 화면만 보여줍니다.
