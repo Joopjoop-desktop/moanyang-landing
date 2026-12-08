@@ -36,8 +36,8 @@ export function Hero() {
               <ButtonLink href="#try" size="md" className="max-md:hidden">
                 직접 정리해 보기
               </ButtonLink>
-              <ButtonLink href="#notify" size="md" variant="ghost">
-                출시 알림 받기
+              <ButtonLink href="#download" size="md" variant="ghost">
+                앱 다운로드
               </ButtonLink>
             </div>
             <p className="mt-[18px] flex items-center gap-2 text-[14px] text-text-secondary max-sm:items-start max-sm:text-[13px]">
