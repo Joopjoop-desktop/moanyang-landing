@@ -12,7 +12,6 @@ type EventMap = {
   hero_animation_play: { source: 'auto' | 'user' };
   try_start: { method: 'button' | 'drag' };
   card_merge_complete: { method: 'button' | 'drag' };
-  notify_submit_complete: { os: ('windows' | 'macos')[]; betaOptIn: boolean };
 };
 
 export type AnalyticsEventName = keyof EventMap;
@@ -39,9 +38,4 @@ export function trackTryStart(method: EventMap['try_start']['method']) {
 /** '직접 정리해 보기'에서 두 카드 합치기를 완료했을 때 */
 export function trackMergeComplete(method: EventMap['card_merge_complete']['method']) {
   send('card_merge_complete', { method });
-}
-
-/** 출시 알림 신청 폼 제출이 완료됐을 때 (실제 전송 없음) */
-export function trackNotifySubmit(props: EventMap['notify_submit_complete']) {
-  send('notify_submit_complete', props);
 }
