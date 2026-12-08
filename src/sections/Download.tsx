@@ -1,10 +1,12 @@
 import { useState } from 'react';
 import clsx from 'clsx';
 import { SectionHead } from '../components/SectionHead';
+import { useMacDownloadUrl } from '../lib/macDownload';
 
 /*
  * 다운로드 섹션 — 버튼은 설치 파일 공개 저장소(moanyang-releases)의 최신 Release로 바로 연결됩니다. (앱 코드 저장소는 비공개)
- * releases/latest/download/파일이름 주소라서, 새 버전을 Publish해도 파일 이름만 같으면 여기는 고치지 않아도 됩니다.
+ * releases/latest/download/파일이름 주소라서, 새 버전이 공개돼도 파일 이름만 같으면 여기는 고치지 않아도 됩니다.
+ * 맥은 dmg가 최신 Release에 늦게 붙을 수 있어 dmg가 붙은 가장 새 버전을 찾아 씁니다(lib/macDownload.ts, #7).
  */
 
 type OsKey = 'windows' | 'macos';
@@ -74,8 +76,8 @@ function detectOs(): OsKey {
   return /Mac|iPhone|iPad/i.test(navigator.userAgent) ? 'macos' : 'windows';
 }
 
-function DownloadButton({ os }: { os: OsKey }) {
-  const { Icon, name, file, href } = OS[os];
+function DownloadButton({ os, href }: { os: OsKey; href: string }) {
+  const { Icon, name, file } = OS[os];
   return (
     // Button / MD 크기 (Button의 primary와 같은 색·반응). 터치 기기에서는 내려받아도 설치할 수 없어 숨기고 안내 문구를 보여줍니다
     <a
@@ -101,6 +103,7 @@ const Title = () => (
 export function Download() {
   const [os, setOs] = useState<OsKey>(detectOs);
   const cur = OS[os];
+  const macHref = useMacDownloadUrl(OS.macos.href);
   return (
     <section id="download" className="pt-[120px] pb-10 max-sm:pt-20" aria-labelledby="download-title">
       <div className="container">
@@ -146,7 +149,7 @@ export function Download() {
             ))}
           </ol>
           <div className="flex flex-col items-end gap-3 max-lg:items-stretch">
-            <DownloadButton os={os} />
+            <DownloadButton os={os} href={os === 'macos' ? macHref : cur.href} />
             <p className="flex items-center gap-2 text-[14px] text-text-tertiary">{cur.requirement}</p>
             <p className="hidden text-[14px] text-text-secondary touch:block">
               모아냥은 데스크톱 앱이에요. 컴퓨터에서 내려받아 주세요.
