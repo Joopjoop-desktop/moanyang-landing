@@ -9,7 +9,7 @@ export function Hero() {
         <div className="flex items-end justify-between gap-12 pb-14 max-sm:pb-9 max-xl:flex-col max-xl:items-start max-xl:gap-7">
           <div className="flex flex-[0_1_635px] flex-col gap-5 max-xl:max-w-[635px] max-xl:basis-auto">
             <p className="text-[13px] font-medium text-text-secondary">
-              Windows&nbsp;·&nbsp;macOS 데스크톱 앱 — 현재 개발 중
+              Windows&nbsp;·&nbsp;macOS 데스크톱 앱
             </p>
             <h1
               id="hero-title"
@@ -36,8 +36,8 @@ export function Hero() {
               <ButtonLink href="#try" size="md" className="max-md:hidden">
                 직접 정리해 보기
               </ButtonLink>
-              <ButtonLink href="#notify" size="md" variant="ghost">
-                출시 알림 받기
+              <ButtonLink href="#download" size="md" variant="ghost">
+                앱 다운로드
               </ButtonLink>
             </div>
             <p className="mt-[18px] flex items-center gap-2 text-[14px] text-text-secondary max-sm:items-start max-sm:text-[13px]">

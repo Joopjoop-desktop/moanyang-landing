@@ -17,11 +17,8 @@ export function Nav() {
           <a className={link} href="#try">
             직접 정리해 보기
           </a>
-          <a className={link} href="#download">
-            다운로드
-          </a>
-          <ButtonLink href="#notify" size="sm">
-            출시 알림 받기
+          <ButtonLink href="#download" size="sm">
+            앱 다운로드
           </ButtonLink>
         </div>
       </nav>
