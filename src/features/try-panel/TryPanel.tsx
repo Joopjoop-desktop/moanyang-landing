@@ -2,7 +2,7 @@ import { useEffect, useReducer, useRef } from 'react';
 import { AnimatePresence, motion, useReducedMotion } from 'motion/react';
 import { Button } from '../../components/Button';
 import { Scaled } from '../../components/Scaled';
-import { MoaNyangApp, APP_HEIGHT, APP_WIDTH } from '../../components/app/MoaNyangApp';
+import { MoaNyangApp, APP_HEIGHT, APP_POINTS, APP_WIDTH } from '../../components/app/MoaNyangApp';
 import { TaskCard } from '../../components/app/TaskCard';
 import type { CatMood } from '../../components/app/CatFace';
 import { chat, eventTitle, mail, mergedTask, taskFromChat, taskFromMail } from '../../data/demo';
@@ -43,8 +43,8 @@ const MESSAGE_ACTION = 'flex items-center gap-2.5 pt-1';
 const PREVIEW_FRAME = 'rounded-[9px] shadow-[0_9px_20px_rgba(0,0,0,0.12)]';
 
 const FEED_MS = 900;
-/** 끌어다 놓은 뒤 고양이가 웃는 시간 (카드는 이미 생긴 상태) */
-const EAT_MS = 700;
+/** 먹이를 받은 뒤 고양이가 먹는 시간 (카드는 이미 생긴 상태). 그동안 다음 단계가 잠기므로 앱(1.5초)보다 짧게 둡니다 */
+const EAT_MS = 1100;
 const MERGE_MS = 1700;
 
 /** 끄는 동안에는 커서를 바로 따라가고, 놓으면 제자리로 부드럽게 돌아갑니다 */
@@ -56,11 +56,11 @@ const followPointer = (dragging: boolean) =>
         y: { type: 'spring', stiffness: 500, damping: 34 },
       } as const);
 
-/** 좁은 화면에서는 서비스 화면 중 '채워 주세요' 영역만 크게 보여줍니다 */
-const MOBILE_CROP = { x: 896, y: 56, w: 432, h: 470 };
+/** 좁은 화면에서는 서비스 화면 중 오른쪽 패널만 크게 보여줍니다 (합친 카드가 다 펼쳐진 높이까지) */
+const MOBILE_CROP = { x: 896, y: 56, w: 432, h: 630 };
 
 /**
- * 데스크톱에서는 캘린더 오른쪽 세 칸(목·금·토 — 17일, 23일 포함)과 '채워 주세요' 영역만 잘라
+ * 데스크톱에서는 캘린더 오른쪽 세 칸(목·금·토 — 17일, 23일 포함)과 오른쪽 패널만 잘라
  * 크게 보여줍니다. 전체를 넣으면 0.55배로 줄어 글자가 너무 작아지기 때문입니다 (이 크롭은 약 0.9배).
  */
 const DESKTOP_CROP = { x: 512, y: 52, w: 824, h: 720 };
@@ -127,8 +127,8 @@ export function TryPanel() {
     enabled: step === 2 && !busy,
     targetRef: cardARef,
     onDrop: () => merge('drag'),
-    // 놓은 자리에서 그대로 합쳐지며 사라지도록 (제자리로 튕겨 돌아가지 않게)
-    keepOffsetOnDrop: true,
+    // 카드는 제자리에 남고 제목만 따라다니므로 커서 위치로 판단합니다
+    pointerOnly: true,
   });
 
   /* 서비스 화면에 넘길 상태 */
@@ -137,12 +137,23 @@ export function TryPanel() {
   const merging = phase === 'merging';
   const count = step === 3 ? 0 : merging ? 1 : (step >= 1 ? 1 : 0) + (step >= 2 ? 1 : 0);
 
-  /*
-   * 캐릭터 표정 (Figma '캐릭터 최종')
-   *   메일을 입력창 위로 가져오거나 글이 입력창에 들어 있으면 입을 벌리고,
-   *   그 외에는 '채워 주세요'가 비어 있으면 입이 없는 표정, 하나라도 있으면 먹는 표정입니다.
-   */
-  const catMood: CatMood = mailDrag.over || phase === 'feeding' ? 'openMouth' : count > 0 ? 'eating' : 'start';
+  // 캐릭터 표정은 앱과 같은 규칙입니다 (CatFace의 CatMood 설명)
+  const catMood: CatMood =
+    phase === 'eating' ? 'eating' : mailDrag.over || phase === 'feeding' ? 'openMouth' : 'default';
+
+  /** 끄는 동안 커서를 따라다니는 제목. 출발점은 둘째 카드의 제목 자리입니다 */
+  const dragPill = cardDrag.dragging
+    ? {
+        title: taskFromChat.title,
+        x: APP_POINTS.listTop.x + APP_POINTS.cardTitle.x + cardDrag.offset.x,
+        y:
+          APP_POINTS.listTop.y +
+          APP_POINTS.cardHeight +
+          APP_POINTS.cardGap +
+          APP_POINTS.cardTitle.y +
+          cardDrag.offset.y,
+      }
+    : null;
 
   const list = (
     <AnimatePresence initial={false}>
@@ -154,7 +165,6 @@ export function TryPanel() {
           expanded={merging}
           receiving={cardDrag.over}
           dropHint={cardDrag.dragging}
-          dropLabel={cardDrag.over ? '놓으면 하나로 합쳐져요' : cardDrag.dragging ? '여기에 놓으세요' : undefined}
           initial={{ opacity: 0, y: -12, scale: 0.96 }}
           animate={{ opacity: 1, y: 0, scale: 1 }}
           exit={{ opacity: 0, x: -90, scale: 0.9, transition: { duration: 0.4 } }}
@@ -164,7 +174,6 @@ export function TryPanel() {
         <TaskCard
           key={`b-${state.round}`}
           task={taskFromChat}
-          lifted={cardDrag.dragging}
           className={
             step === 2 && !busy && !touchOnly
               ? // 마우스: 잡을 수 있는 카드임을 링으로 알려 줍니다 (잡으면 멈춤)
@@ -172,21 +181,13 @@ export function TryPanel() {
                   'cursor-grab active:cursor-grabbing',
                   // 카드 그림자는 유지하고 분홍 링을 더해 3번 퍼뜨림 (서비스 화면 기준 크기)
                   !cardDrag.dragging &&
-                    'animate-[nudgeCardRing_1.6s_ease-out_0.5s_3] motion-reduce:animate-none motion-reduce:shadow-[0_2px_12px_2px_rgba(42,42,42,0.1),0_0_0_4px_var(--color-accent-mark)]',
+                    'animate-[nudgeCardRing_1.6s_ease-out_0.5s_3] motion-reduce:animate-none motion-reduce:shadow-[0_2px_4px_rgba(42,42,42,0.05),0_0_0_4px_var(--color-accent-mark)]',
                 )
               : undefined
           }
           initial={{ opacity: 0, y: -12, scale: 0.96 }}
-          // 끄는 중이거나, 놓아서 합쳐지는 중일 때만 끈 위치를 씁니다.
-          // (그 외에는 항상 제자리 — 이전 판에서 놓았던 위치가 '다시 해보기' 뒤에 남지 않도록)
-          animate={{
-            opacity: 1,
-            scale: 1,
-            x: cardDrag.dragging || merging ? cardDrag.offset.x : 0,
-            y: cardDrag.dragging || merging ? cardDrag.offset.y : 0,
-            rotate: cardDrag.dragging ? 1.2 : 0,
-          }}
-          transition={followPointer(cardDrag.dragging || merging)}
+          // 끄는 동안 카드는 제자리에서 흐려집니다
+          animate={{ opacity: cardDrag.dragging ? 0.4 : 1, y: 0, scale: 1 }}
           exit={{ opacity: 0, scale: 0.94, transition: { duration: 0.25 } }}
           {...cardDrag.bind}
         />
@@ -206,11 +207,12 @@ export function TryPanel() {
       day23Event={step === 3 ? eventTitle : step === 2 ? taskFromChat.title : null}
       day23Kind={step === 3 ? 'todo' : 'noTask'}
       list={list}
+      dragPill={dragPill}
     />
   );
 
   const mailDone = step >= 1 || (step === 0 && busy);
-  const chatDone = step >= 2 || (step === 1 && busy);
+  const chatDone = step >= 2 || (step === 1 && phase === 'feeding');
   const chatActive = step === 1 && !busy;
 
   return (

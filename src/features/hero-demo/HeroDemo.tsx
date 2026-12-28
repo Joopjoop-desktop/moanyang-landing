@@ -187,10 +187,8 @@ export function HeroDemo() {
         <TaskCard
           key="b"
           task={taskFromChat}
-          lifted={f.cardBLifted}
-          style={{ x: f.cardBOffset.x, y: f.cardBOffset.y, rotate: f.cardBLifted ? 1.2 : 0 }}
           initial={{ opacity: 0, scale: 0.96 }}
-          animate={{ opacity: 1, scale: 1 }}
+          animate={{ opacity: f.cardBDragging ? 0.4 : 1, scale: 1 }}
           exit={{ opacity: 0, scale: 0.94, transition: { duration: 0.25 } }}
         />
       )}
@@ -237,6 +235,7 @@ export function HeroDemo() {
                 inputActive={f.inputActive}
                 day23Event={f.day23 ? eventTitle : null}
                 list={list}
+                dragPill={f.pill}
               />
             </Scaled>
           </div>
@@ -246,7 +245,7 @@ export function HeroDemo() {
           <ContextMenu state={f.menu} />
 
           {f.pasteHint && (
-            <div className="absolute top-[71.33px] left-[857.28px] flex animate-[pop_0.18s_var(--ease-out)] items-center gap-[6.6px] rounded-[6.6px] bg-main-black px-[9.25px] py-[6.6px] text-[9.91px] whitespace-nowrap text-gray-g00 motion-reduce:animate-none">
+            <div className="absolute top-[202px] left-[857.28px] flex animate-[pop_0.18s_var(--ease-out)] items-center gap-[6.6px] rounded-[6.6px] bg-main-black px-[9.25px] py-[6.6px] text-[9.91px] whitespace-nowrap text-gray-g00 motion-reduce:animate-none">
               <span className="text-[9.25px] font-medium text-demo-key-text">Ctrl + V</span>
               <span>붙여넣기</span>
             </div>

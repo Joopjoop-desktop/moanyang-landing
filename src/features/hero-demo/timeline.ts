@@ -9,7 +9,9 @@
  */
 
 import { APP_POINTS } from '../../components/app/MoaNyangApp';
+import type { DragPill } from '../../components/app/MoaNyangApp';
 import type { CatMood } from '../../components/app/CatFace';
+import { taskFromChat } from '../../data/demo';
 
 /* ───────── 무대 배치 (Figma 82:3389) ───────── */
 
@@ -109,15 +111,15 @@ const T = {
   pasteHintOut: 13.1,
   toFeed: 13.2,
   feedPress: 14.0,
-  eat2: 15.1,
   cardB: 15.4,
   /* 합치기 */
   toCardB: 16.0,
   grab: 17.3,
   receive: 18.1,
+  /* 앱처럼 놓자마자 합쳐집니다 */
   release: 18.9,
-  merge: 19.4,
-  fillStart: 19.8,
+  merge: 18.9,
+  fillStart: 19.3,
   fillStep: 0.35,
   cardExit: 22.2,
   day23: 22.6,
@@ -161,8 +163,8 @@ export type Camera = { x: number; y: number; w: number };
 const CAM = {
   /** 메일 창 */
   mail: { x: 0, y: 0, w: 400 },
-  /** 입력창 + 고양이 + '채워 주세요' 카드 목록 */
-  input: { x: 832, y: 60, w: 288 },
+  /** 입력창 + 고양이 + '한 번 더 확인해 주세요' 카드 목록 */
+  input: { x: 832, y: 62, w: 288 },
   /** 합쳐진 카드 — 정보가 네 줄로 펼쳐져 길어지므로 입력창 아래 카드 목록만 봅니다 */
   merged: { x: 832, y: 204, w: 288 },
   /** 카톡 창 (아래쪽은 무대 밖이라 배경색으로 비어 보입니다) */
@@ -213,9 +215,9 @@ export type HeroFrame = {
   feedPressed: boolean;
   cardA: CardState;
   cardB: 'hidden' | 'shown' | 'gone';
-  /** 날짜 카드를 끄는 거리 (서비스 화면 좌표) */
-  cardBOffset: Pt;
-  cardBLifted: boolean;
+  /** 날짜 카드를 끄는 중 — 카드는 제자리에서 흐려지고 제목(pill)만 커서를 따라갑니다 */
+  cardBDragging: boolean;
+  pill: DragPill | null;
   cardAReceiving: boolean;
   filled: number;
   /** 카톡 창 등장 진행률 0–1 */
@@ -256,8 +258,10 @@ function selectionFromCursor(c: Pt, line1Y: number, line2Y: number, m: Measures)
 
 const CHAT_TEXT = '제안서 초안 마감은 10월 23일 오후 3시까지 부탁드립니다.';
 
-/** 날짜 카드를 할 일 카드 위로 끌어올리는 거리 (카드 높이 + 간격 − 겹침) */
-const CARD_B_LIFT = { x: 10, y: -(APP_POINTS.cardHeight + APP_POINTS.cardGap) + 24 };
+/** 날짜 카드(둘째)를 할 일 카드(첫째) 위로 끌어올리는 거리 */
+const CARD_B_LIFT = { x: 10, y: -(APP_POINTS.cardHeight + APP_POINTS.cardGap) };
+/** 먹이를 받은 뒤 고양이가 먹는 얼굴로 있는 시간 (앱의 EATING_MIN_MS) */
+const EATING = 1.5;
 
 export function frameAt(t: number, m: Measures): HeroFrame {
   const scene = sceneIndexAt(t);
@@ -278,7 +282,8 @@ export function frameAt(t: number, m: Measures): HeroFrame {
   const copyPt: Pt = { x: 236, y: 449 };
   const inputPt = toStage(APP_POINTS.inputText);
   const feedPt = toStage(APP_POINTS.feedBtn);
-  const cardBGrab = toStage({ x: APP_POINTS.listTop.x + 150, y: APP_POINTS.listTop.y + 89 + 30 });
+  const cardBTop = APP_POINTS.listTop.y + APP_POINTS.cardHeight + APP_POINTS.cardGap;
+  const cardBGrab = toStage({ x: APP_POINTS.listTop.x + 150, y: cardBTop + APP_POINTS.cardHeight / 2 });
   const day23Pt = toStage({ x: APP_POINTS.day23.x + 70, y: APP_POINTS.day23.y + 50 });
 
   let cursor: Pt;
@@ -340,7 +345,14 @@ export function frameAt(t: number, m: Measures): HeroFrame {
   const cardA: CardState = t < T.cardA ? 'hidden' : t < T.merge ? 'shown' : t < T.cardExit ? 'merged' : 'gone';
   const cardB = t < T.cardB ? 'hidden' : t < T.merge ? 'shown' : 'gone';
   const lift = easeInOut(progress(t, T.grab + 0.1, T.release - 0.2));
-  const cardBOffset = cardB === 'shown' ? { x: CARD_B_LIFT.x * lift, y: CARD_B_LIFT.y * lift } : { x: 0, y: 0 };
+  const cardBDragging = t >= T.grab && t < T.release;
+  const pill = cardBDragging
+    ? {
+        title: taskFromChat.title,
+        x: APP_POINTS.listTop.x + APP_POINTS.cardTitle.x + CARD_B_LIFT.x * lift,
+        y: cardBTop + APP_POINTS.cardTitle.y + CARD_B_LIFT.y * lift,
+      }
+    : null;
   const count = (cardA === 'shown' || cardA === 'merged' ? 1 : 0) + (cardB === 'shown' ? 1 : 0);
 
   const menu: HeroFrame['menu'] =
@@ -354,22 +366,21 @@ export function frameAt(t: number, m: Measures): HeroFrame {
     cursor: { ...cursor, pressed },
     selection: selectionOn ? selection : [0, 0],
     ghost,
-    inputActive: t >= T.dragEnd - 0.3 && t < T.drop + 0.1,
+    inputActive: t >= T.dragEnd - 0.3 && t < T.drop,
     // 메일은 끌어다 놓자마자 카드가 되므로 입력창에 글이 남지 않습니다. 카톡만 붙여넣은 글이 보입니다.
-    inputText: t >= T.pasted && t < T.eat2 ? CHAT_TEXT : '',
-    // 체험 패널과 같은 규칙: 메일을 입력창에 가져와 넣는 중이거나 글이 입력창에 있으면 입을 벌리고,
-    // 그 외에는 '채워 주세요'가 비어 있으면 입이 없는 표정, 하나라도 있으면 먹는 표정
+    inputText: t >= T.pasted && t < T.feedPress + 0.1 ? CHAT_TEXT : '',
+    // 앱과 같은 규칙: 먹이를 받으면 잠시 먹는 표정, 글을 가져오거나 글이 있으면 입을 벌리고, 그 밖에는 평소 얼굴
     catMood:
-      (t >= T.dragEnd - 0.3 && t < T.cardA) || (t >= T.pasted && t < T.eat2)
-        ? 'openMouth'
-        : count > 0
-          ? 'eating'
-          : 'start',
+      (t >= T.drop && t < T.drop + EATING) || (t >= T.feedPress && t < T.feedPress + EATING)
+        ? 'eating'
+        : (t >= T.dragEnd - 0.3 && t < T.drop) || (t >= T.pasted && t < T.feedPress)
+          ? 'openMouth'
+          : 'default',
     feedPressed: t >= T.feedPress && t < T.feedPress + 0.15,
     cardA,
     cardB,
-    cardBOffset,
-    cardBLifted: t >= T.grab && t < T.merge,
+    cardBDragging,
+    pill,
     cardAReceiving: t >= T.receive && t < T.merge,
     filled: cardA === 'merged' ? Math.min(4, Math.max(0, Math.floor((t - T.fillStart) / T.fillStep) + 1)) : 0,
     kakao: easeOut(progress(t, T.kakaoIn, T.kakaoIn + 0.5)),
