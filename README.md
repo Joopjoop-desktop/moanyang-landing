@@ -32,7 +32,7 @@ src/
   data/demo.ts             데모에 쓰는 예시 메일·카톡·카드 데이터
   components/
     Scaled.tsx             고정 크기 화면을 비율대로 축소해 보여주는 래퍼
-    app/                   모아냥 서비스 화면 (Figma Main2_2, 기준 1336×824): MoaNyangApp, Calendar, TaskCard, CatFace
+    app/                   모아냥 서비스 화면 (데스크톱 앱 스튜디오, 기준 1336×824): MoaNyangApp, Calendar, TaskCard, CatFace
   features/
     hero-demo/             히어로 자동 재생 연출
       timeline.ts          16단계 스토리보드 → 시간 t에 대한 순수 함수 frameAt(t)

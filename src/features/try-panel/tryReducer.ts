@@ -7,8 +7,8 @@
  * step 3: 두 카드를 합쳐 캘린더 23일에 표시
  *
  * phase는 단계 사이의 짧은 연출입니다.
- *   feeding — 입력창에 글이 들어가고 고양이가 먹는 중 (버튼으로 넣을 때)
- *   eating  — 끌어다 놓아 카드가 바로 생겼고, 고양이가 웃고 있는 중
+ *   feeding — 입력창에 글이 들어가고 고양이가 입을 벌린 중 (버튼으로 넣을 때)
+ *   eating  — 먹이를 받아 카드가 생겼고, 고양이가 먹는 중
  *   merging — 합친 카드가 펼쳐져 내용이 채워지는 중
  */
 
@@ -44,7 +44,11 @@ export function tryReducer(state: TryState, action: TryAction): TryState {
     case 'settle':
       if (state.phase === 'idle') return state;
       if (state.phase === 'eating') return { ...state, phase: 'idle' };
-      return { ...state, step: (state.step + 1) as TryStep, phase: 'idle' };
+      return {
+        ...state,
+        step: (state.step + 1) as TryStep,
+        phase: state.phase === 'feeding' ? 'eating' : 'idle',
+      };
     case 'reset':
       return { step: 0, phase: 'idle', round: state.round + 1 };
   }

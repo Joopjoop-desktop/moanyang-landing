@@ -59,7 +59,7 @@ export const mergedTask: Task = {
 };
 
 /** 캘린더 23일에 올라가는 일정 이름 */
-export const eventTitle = '제안서 초안 작성';
+export const eventTitle = '고객사 제안서 초안 작성';
 
 export const tagLabel: Record<TaskTag, string> = {
   'no-date': '날짜 없음',

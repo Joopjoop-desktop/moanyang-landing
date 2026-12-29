@@ -5,7 +5,7 @@ import { Scaled } from '../components/Scaled';
 import { TaskCard } from '../components/app/TaskCard';
 import { mergedTask, taskFromChat, taskFromMail, type Task } from '../data/demo';
 import arrow from '../assets/figma/arrow-right.svg';
-import eventTodo from '../assets/figma/event-todo.svg';
+import taskChip from '../assets/figma/task-chip.svg';
 import clsx from 'clsx';
 
 const sampleCards: Task[] = [
@@ -93,7 +93,7 @@ function Cards({ tasks, delay = 0 }: { tasks: Task[]; delay?: number }) {
 function Column({ label, children, width = 'flex-1' }: { label: string; children: ReactNode; width?: string }) {
   return (
     <div className={clsx(width, 'flex min-w-0 flex-col gap-2')}>
-      <p className="text-[11px] font-medium text-text-tertiary">{label}</p>
+      <p className="text-[11px] leading-[13px] font-medium text-text-tertiary">{label}</p>
       {children}
     </div>
   );
@@ -223,8 +223,8 @@ function CalendarVignette({ play }: { play: boolean }) {
   const reduce = useReducedMotion() ?? false;
   const placed = useDelayedFlag(play, 950);
   return (
-    <Vignette label="채워 주세요 목록의 카드와 10월 23일에 일정이 올라간 주간 캘린더">
-      <Column label="채워 주세요 · 2" width="flex-[0_0_216px]">
+    <Vignette label="한 번 더 확인해 주세요 목록의 카드와 10월 23일에 일정이 올라간 주간 캘린더">
+      <Column label="한 번 더 확인해 주세요 · 2" width="flex-[0_0_216px]">
         <Cards tasks={pendingCards} delay={0.1} />
       </Column>
       <Arrow delay={0.45} />
@@ -248,7 +248,7 @@ function CalendarVignette({ play }: { play: boolean }) {
                   animate={{ opacity: 1, y: 0, scale: 1 }}
                   transition={{ type: 'spring', stiffness: 520, damping: 22 }}
                 >
-                  <img className="mt-[3px] shrink-0" src={eventTodo} width={6} height={6} alt="" />
+                  <img className="mt-px shrink-0" src={taskChip} width={10} height={10} alt="" />
                   제안서 초안
                 </motion.span>
               )}
@@ -307,7 +307,7 @@ export function Values() {
                 일정으로 확인
               </>
             }
-            desc="날짜가 빠진 카드는 ‘채워&nbsp;주세요’에 모입니다. 채우면&nbsp;바로&nbsp;캘린더에서&nbsp;보입니다."
+            desc="날짜가 빠진 카드는 ‘한&nbsp;번&nbsp;더 확인해&nbsp;주세요’에 모입니다. 채우면&nbsp;바로&nbsp;캘린더에서&nbsp;보입니다."
           >
             {(play) => <CalendarVignette play={play} />}
           </Value>

@@ -5,8 +5,8 @@ type Options = {
   /** 놓을 곳 */
   targetRef: RefObject<HTMLElement | null>;
   onDrop: () => void;
-  /** 목표 위에 놓았을 때 놓은 자리에 그대로 둘지 (사라지는 카드용). 기본은 제자리로 돌아감 */
-  keepOffsetOnDrop?: boolean;
+  /** 겹친 넓이는 보지 않고 커서가 목표 안에 있을 때만 놓을 수 있게 할지 (끄는 요소가 제자리에 남는 카드용) */
+  pointerOnly?: boolean;
 };
 
 /**
@@ -14,7 +14,7 @@ type Options = {
  * 터치에서는 화면 스크롤을 막지 않도록 끄고, 버튼으로 진행하게 합니다.
  * 축소된(transform: scale) 화면 안에서도 손가락/커서를 정확히 따라가도록 배율을 보정합니다.
  */
-export function useDragToTarget({ enabled, targetRef, onDrop, keepOffsetOnDrop = false }: Options) {
+export function useDragToTarget({ enabled, targetRef, onDrop, pointerOnly = false }: Options) {
   const [offset, setOffset] = useState({ x: 0, y: 0 });
   const [dragging, setDragging] = useState(false);
   const [over, setOver] = useState(false);
@@ -32,10 +32,11 @@ export function useDragToTarget({ enabled, targetRef, onDrop, keepOffsetOnDrop =
     const r = targetRef.current?.getBoundingClientRect();
     const s = start.current;
     if (!r || !s) return false;
-    const pad = 12;
+    const pad = pointerOnly ? 0 : 12;
     if (clientX >= r.left - pad && clientX <= r.right + pad && clientY >= r.top - pad && clientY <= r.bottom + pad) {
       return true;
     }
+    if (pointerOnly) return false;
     // 끌기 시작할 때의 위치를 커서 이동량만큼 옮겨, 지금 끄는 요소가 있는 곳을 계산합니다
     const dx = clientX - s.x;
     const dy = clientY - s.y;
@@ -48,19 +49,17 @@ export function useDragToTarget({ enabled, targetRef, onDrop, keepOffsetOnDrop =
     return overlap / (s.rect.width * s.rect.height) >= 0.2;
   };
 
-  const end = useCallback((keepOffset = false) => {
+  const end = useCallback(() => {
     start.current = null;
     overRef.current = false;
     setDragging(false);
     setOver(false);
-    if (!keepOffset) setOffset({ x: 0, y: 0 });
+    setOffset({ x: 0, y: 0 });
   }, []);
 
-  // 다시 끌 수 있게 되면(예: '다시 해보기' 뒤) 지난번에 놓았던 위치와 상태를 지웁니다
+  // 다시 끌 수 있게 되면(예: '다시 해보기' 뒤) 지난번에 놓았던 상태를 지웁니다
   useEffect(() => {
-    if (!enabled) return;
-    setOffset({ x: 0, y: 0 });
-    setDropped(false);
+    if (enabled) setDropped(false);
   }, [enabled]);
 
   // pointerup 뒤에도 lostpointercapture가 한 번 더 오므로, 아직 끄는 중일 때만 정리합니다
@@ -102,7 +101,7 @@ export function useDragToTarget({ enabled, targetRef, onDrop, keepOffsetOnDrop =
     const dropped = dragging && isOverTarget(e.clientX, e.clientY);
     setDropped(dropped);
     // end()가 start를 지우므로 판정을 먼저 끝낸 뒤 정리합니다
-    end(dropped && keepOffsetOnDrop);
+    end();
     if (dropped) onDrop();
   };
 
